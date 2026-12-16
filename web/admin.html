@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Masjid Al-Falah Gadang</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div class="login-page" id="login-view">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-brand-logo">
+          <img src="assets/logo.png" alt="Logo Masjid Al-Falah" />
+        </div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:var(--maroon-dark);">Admin Masjid Al-Falah</div>
+          <div style="font-size:12.5px;color:var(--text-muted);">Masuk dengan akun pengurus yang sama</div>
+        </div>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" class="form-control" placeholder="Masukkan username" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" required />
+        </div>
+        <div id="login-error" style="color:var(--danger);font-size:13px;font-weight:600;margin-bottom:12px;display:none;"></div>
+        <button type="submit" class="btn btn-primary" id="btn-login-submit" style="width:100%;padding:11px;">Masuk ke Admin Panel</button>
+      </form>
+
+      <div style="margin-top:16px;text-align:center;">
+        <a href="index.html" style="font-size:13px;font-weight:700;color:var(--maroon);text-decoration:none;">&larr; Kembali ke Website Publik</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Shell -->
+  <div class="admin-shell" id="admin-view" style="display:none;">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <img src="assets/logo.png" alt="Logo" />
+        </div>
+        <div>
+          <div style="font-size:14.5px;font-weight:800;color:#fff;">Masjid Al-Falah</div>
+          <div style="font-size:11.5px;color:rgba(255,255,255,0.7);" id="sidebar-role-name">Pengurus</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <a href="index.html" style="color:rgba(255,255,255,0.85);text-decoration:none;display:block;margin-bottom:8px;">&larr; Lihat Website Publik</a>
+        <div style="color:rgba(255,255,255,0.55);font-size:11px;" id="api-endpoint-badge">API: -</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-sidebar-btn" id="btn-toggle-sidebar">&#9776;</button>
+          <h1 class="topbar-title" id="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="user-chip" id="user-chip">Pengurus</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-change-pass">Ganti Password</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-logout">Keluar</button>
+        </div>
+      </header>
+
+      <main class="content" id="admin-content">
+        Memuat modul...
+      </main>
+    </div>
+  </div>
+
+  <!-- Generic Admin Modal -->
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="admin-modal-title">Form</h3>
+        <button type="button" class="modal-close" id="admin-modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="admin-toast"></div>
+
+  <script src="config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin_modules.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

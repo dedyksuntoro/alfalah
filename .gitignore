@@ -1,0 +1,22 @@
+# Environment & Secrets
+api/.env
+app/.env
+*.jks
+*.keystore
+key.properties
+
+# Flutter / Dart Build Artifacts
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/build/
+app/android/.gradle/
+app/android/local.properties
+app/ios/Pods/
+app/ios/.symlinks/
+
+# PHP Vendor & OS files
+api/vendor/
+.DS_Store
+Thumbs.db
+*.log

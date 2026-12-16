@@ -1,0 +1,10 @@
+{
+    "name": "alfalah/masjid-api",
+    "description": "REST API PHP + JWT untuk Aplikasi Mobile & Smart TV Masjid Al-Falah",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "firebase/php-jwt": "^6.10"
+    }
+}
+
