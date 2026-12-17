@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Masjid Al-Falah Gadang — Portal Informasi & Amal</title>
+  <title>Masjid Al-Falah Gadang — Portal Informasi &amp; Amal</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,7 +15,7 @@
   <!-- Navbar -->
   <header class="navbar">
     <div class="container navbar-inner">
-      <a href="#top" class="brand">
+      <a href="#beranda" class="brand" data-route="beranda">
         <div class="brand-logo">
           <img src="assets/logo.png" alt="Logo Masjid Al-Falah" />
         </div>
@@ -26,105 +26,275 @@
       </a>
 
       <nav class="nav-links" id="nav-links">
-        <a href="#program" class="nav-link">Program</a>
-        <a href="#laporan" class="nav-link">Laporan</a>
-        <a href="#kabar" class="nav-link">Kabar &amp; Kajian</a>
-        <a href="#kontak" class="nav-link">Kontak</a>
-        <a href="admin.html" class="nav-link-admin">Admin Pengurus</a>
+        <a href="#beranda" class="nav-link active" data-route="beranda">Beranda</a>
+        <a href="#program" class="nav-link" data-route="program">Program</a>
+        <a href="#laporan" class="nav-link" data-route="laporan">Laporan</a>
+        <a href="#kabar" class="nav-link" data-route="kabar">Kabar &amp; Kajian</a>
+        <a href="#sholat" class="nav-link" data-route="sholat">Jadwal &amp; Zakat</a>
+        <a href="#kontak" class="nav-link" data-route="kontak">Kontak</a>
+        <a href="admin.html" class="nav-link-admin">Admin</a>
         <button type="button" class="btn btn-maroon" id="btn-top-donasi">Donasi</button>
       </nav>
 
-      <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Menu">
-        &#9776;
-      </button>
+      <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Menu">&#9776;</button>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero Section -->
-    <section class="hero-section">
-      <div class="container">
-        <div class="hero-card">
-          <div class="hero-content">
-            <h1>Semua bisa beramal di Al Falah</h1>
-            <p>Masjid berdampak pada masyarakat. Pilih program, lalu bantu dengan dana, barang, atau tenaga.</p>
-            <a href="#program" class="btn btn-white">Pilih program</a>
-          </div>
-          <div class="hero-visual" id="hero-visual">
-            <div class="hero-visual-fallback">
-              <span class="hero-visual-badge">Program Unggulan</span>
-              <div class="hero-visual-title">Masjid Berdampak untuk Umat</div>
-              <div class="hero-visual-sub">Transparan, Amanah, dan Terhubung Langsung dengan Layanan Masjid</div>
+  <main>
+    <!-- ================= 1. BERANDA (RINGKASAN) ================= -->
+    <section class="view-section active" id="view-beranda">
+      <section class="hero-section">
+        <div class="container">
+          <div class="hero-card">
+            <div class="hero-content">
+              <h1>Semua bisa beramal di Al Falah</h1>
+              <p>Masjid berdampak pada masyarakat. Pilih program, lalu bantu dengan dana, barang, atau tenaga.</p>
+              <div class="hero-actions">
+                <a href="#program" class="btn btn-white" data-route="program">Pilih program</a>
+                <a href="#sholat" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);" data-route="sholat" id="hero-next-prayer">Jadwal Shalat</a>
+              </div>
+            </div>
+            <div class="hero-visual" id="hero-visual">
+              <div class="hero-visual-fallback">
+                <span class="hero-visual-badge">Program Unggulan</span>
+                <div class="hero-visual-title">Masjid Berdampak untuk Umat</div>
+                <div class="hero-visual-sub">Transparan, Amanah, dan Terhubung Langsung dengan Layanan Masjid</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 4 Feature Highlights -->
-    <section>
-      <div class="container">
-        <div class="highlights-strip">
-          <div class="highlight-item">Buka 24 jam</div>
-          <div class="highlight-item">Layanan sosial gratis</div>
-          <div class="highlight-item">Pemberdayaan UMKM</div>
-          <div class="highlight-item">Digitalisasi masjid</div>
+      <section>
+        <div class="container">
+          <div class="highlights-strip">
+            <div class="highlight-item">Buka 24 jam</div>
+            <div class="highlight-item">Layanan sosial gratis</div>
+            <div class="highlight-item">Pemberdayaan UMKM</div>
+            <div class="highlight-item">Digitalisasi masjid</div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Program Masjid Alfalah</h2>
+              <p class="section-subtitle">Salurkan infaq, wakaf, dan bantuan terbaik Anda untuk program yang sedang berjalan.</p>
+            </div>
+            <a href="#program" class="box-link" data-route="program">Lihat semua program &rarr;</a>
+          </div>
+          <div class="program-grid" id="home-program-grid"></div>
+        </div>
+      </section>
+
+      <section class="two-col-section">
+        <div class="container">
+          <div class="two-col-grid">
+            <div>
+              <h2 class="section-title" style="margin-bottom: 14px;">Laporan terbuka</h2>
+              <div class="info-box">
+                <div class="info-row">
+                  <span>Dana masuk bulan ini</span>
+                  <strong id="lap-pemasukan">Memuat...</strong>
+                </div>
+                <div class="info-row">
+                  <span>Dana tersalurkan bulan ini</span>
+                  <strong id="lap-pengeluaran">Memuat...</strong>
+                </div>
+                <div class="info-row">
+                  <span>Saldo kas masjid saat ini</span>
+                  <strong id="lap-saldo">Memuat...</strong>
+                </div>
+                <a href="#laporan" class="box-link" data-route="laporan">Lihat laporan lengkap &rarr;</a>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="section-title" style="margin-bottom: 14px;">Kabar &amp; Kajian</h2>
+              <div class="info-box">
+                <div id="home-kabar-list">
+                  <div class="agenda-item">Memuat jadwal kajian &amp; agenda masjid...</div>
+                </div>
+                <a href="#kabar" class="box-link" data-route="kabar">Lihat semua agenda &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <!-- Program Masjid Alfalah -->
-    <section class="section" id="program">
-      <div class="container">
-        <div class="section-header">
+    <!-- ================= 2. HALAMAN DETAIL PROGRAM ================= -->
+    <section class="view-section" id="view-program">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
           <div>
-            <h2 class="section-title">Program Masjid Alfalah</h2>
-            <p class="section-subtitle">Salurkan infaq, wakaf, dan bantuan terbaik Anda untuk program yang sedang berjalan.</p>
+            <h1>Program &amp; Pembangunan Masjid</h1>
+            <p>Daftar lengkap program galang dana sosial dan proyek pembangunan Masjid Al-Falah.</p>
+          </div>
+          <a href="#beranda" class="breadcrumb-back" data-route="beranda">&larr; Kembali ke Beranda</a>
+        </div>
+      </div>
+      <div class="container" style="padding-bottom:52px;">
+        <div class="filter-bar">
+          <div class="pill-tabs" id="program-filter-tabs">
+            <button type="button" class="pill-tab active" data-pfilter="all">Semua Program</button>
+            <button type="button" class="pill-tab" data-pfilter="donasi">Galang Dana &amp; Sosial</button>
+            <button type="button" class="pill-tab" data-pfilter="proyek">Proyek Pembangunan</button>
+          </div>
+          <input type="search" id="program-search" class="form-control" style="max-width:260px;" placeholder="Cari program..." />
+        </div>
+        <div class="program-grid" id="detail-program-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================= 3. HALAMAN DETAIL LAPORAN ================= -->
+    <section class="view-section" id="view-laporan">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <h1>Laporan Transparansi Keuangan</h1>
+            <p>Rekap arus kas bulanan, saldo per pos kas, serta mutasi pemasukan dan penyaluran dana.</p>
+          </div>
+          <a href="#beranda" class="breadcrumb-back" data-route="beranda">&larr; Kembali ke Beranda</a>
+        </div>
+      </div>
+      <div class="container" style="padding-bottom:52px;">
+        <div class="filter-bar">
+          <div class="pill-tabs" id="laporan-tx-filter">
+            <button type="button" class="pill-tab active" data-tfilter="">Semua Mutasi</button>
+            <button type="button" class="pill-tab" data-tfilter="pemasukan">Pemasukan</button>
+            <button type="button" class="pill-tab" data-tfilter="pengeluaran">Pengeluaran</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="detail-lap-month" style="font-size:13px;font-weight:700;">Periode:</label>
+            <input type="month" id="detail-lap-month" class="form-control" style="width:auto;" />
           </div>
         </div>
+        <div id="detail-laporan-body">Memuat laporan...</div>
+      </div>
+    </section>
 
-        <div class="program-grid" id="program-grid">
-          <!-- Diisi otomatis dari API /api/donasi & /api/proyek -->
+    <!-- ================= 4. HALAMAN DETAIL KABAR, KAJIAN & BANNER ================= -->
+    <section class="view-section" id="view-kabar">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <h1>Kabar, Kajian &amp; Informasi Masjid</h1>
+            <p>Jadwal kajian rutin, agenda kegiatan PHBI/sosial, dan poster informasi terbaru.</p>
+          </div>
+          <a href="#beranda" class="breadcrumb-back" data-route="beranda">&larr; Kembali ke Beranda</a>
+        </div>
+      </div>
+      <div class="container" style="padding-bottom:52px;">
+        <div class="pill-tabs" id="kabar-tabs" style="margin-bottom:22px;">
+          <button type="button" class="pill-tab active" data-ktab="kajian">Jadwal Kajian</button>
+          <button type="button" class="pill-tab" data-ktab="acara">Agenda Acara</button>
+          <button type="button" class="pill-tab" data-ktab="banner">Galeri Poster &amp; Banner</button>
+        </div>
+        <div id="detail-kabar-body">Memuat informasi...</div>
+      </div>
+    </section>
+
+    <!-- ================= 5. HALAMAN JADWAL SHALAT & KALKULATOR ZAKAT ================= -->
+    <section class="view-section" id="view-sholat">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <h1>Jadwal Shalat &amp; Kalkulator Zakat</h1>
+            <p>Waktu shalat harian Masjid Al-Falah beserta alat hitung zakat penghasilan, maal, dan fitrah.</p>
+          </div>
+          <a href="#beranda" class="breadcrumb-back" data-route="beranda">&larr; Kembali ke Beranda</a>
+        </div>
+      </div>
+      <div class="container" style="padding-bottom:52px;">
+        <div class="two-col-grid">
+          <div class="info-box">
+            <div>
+              <h2 class="section-title" style="font-size:20px;">Jadwal Shalat Hari Ini</h2>
+              <p class="section-subtitle" id="page-sholat-meta">Memuat jadwal shalat...</p>
+            </div>
+            <div class="prayer-grid" id="page-sholat-grid"></div>
+          </div>
+
+          <div class="info-box">
+            <div>
+              <h2 class="section-title" style="font-size:20px;">Kalkulator Zakat</h2>
+              <p class="section-subtitle">Hitung kewajiban zakat Anda secara cepat sebelum menyalurkannya.</p>
+            </div>
+            <div class="form-group">
+              <label for="zakat-type">Jenis Zakat</label>
+              <select id="zakat-type" class="form-control">
+                <option value="penghasilan">Zakat Penghasilan (2.5%)</option>
+                <option value="maal">Zakat Maal / Tabungan (2.5%)</option>
+                <option value="fitrah">Zakat Fitrah (Per Jiwa)</option>
+              </select>
+            </div>
+            <div id="zakat-fields-income">
+              <div class="form-group">
+                <label for="zakat-amount">Total Penghasilan / Harta (Rp)</label>
+                <input type="number" id="zakat-amount" class="form-control" placeholder="Contoh: 10000000" min="0" />
+              </div>
+            </div>
+            <div id="zakat-fields-fitrah" style="display:none;">
+              <div class="form-group">
+                <label for="zakat-jiwa">Jumlah Jiwa</label>
+                <input type="number" id="zakat-jiwa" class="form-control" value="1" min="1" />
+              </div>
+              <div class="form-group">
+                <label for="zakat-harga-beras">Nominal Fitrah per Jiwa (Rp)</label>
+                <input type="number" id="zakat-harga-beras" class="form-control" value="45000" min="0" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-maroon" id="btn-calc-zakat" style="width:100%;">Hitung Zakat</button>
+            <div class="zakat-result" id="zakat-result" style="display:none;">
+              <div style="font-size:13px;color:var(--text-muted);">Kewajiban Zakat Anda:</div>
+              <div style="font-size:24px;font-weight:800;color:var(--maroon-dark);margin:4px 0 8px;" id="zakat-nominal">Rp 0</div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;" id="zakat-note"></div>
+              <button type="button" class="btn btn-maroon" id="btn-zakat-bayar" style="font-size:13px;padding:8px 18px;">Salurkan via QRIS / Rekening</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Laporan Terbuka & Kabar Kajian -->
-    <section class="two-col-section">
-      <div class="container">
+    <!-- ================= 6. HALAMAN KONTAK & REKENING RESMI ================= -->
+    <section class="view-section" id="view-kontak">
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <h1>Kontak &amp; Saluran Infaq Resmi</h1>
+            <p>Informasi lokasi Masjid Al-Falah, kontak pengurus, serta kanal resmi infaq &amp; wakaf.</p>
+          </div>
+          <a href="#beranda" class="breadcrumb-back" data-route="beranda">&larr; Kembali ke Beranda</a>
+        </div>
+      </div>
+      <div class="container" style="padding-bottom:52px;">
         <div class="two-col-grid">
-          <!-- Laporan Terbuka -->
-          <div id="laporan">
-            <h2 class="section-title" style="margin-bottom: 14px;">Laporan terbuka</h2>
-            <div class="info-box">
-              <div class="info-row">
-                <span>Dana masuk bulan ini</span>
-                <strong id="lap-pemasukan">Memuat...</strong>
-              </div>
-              <div class="info-row">
-                <span>Dana tersalurkan bulan ini</span>
-                <strong id="lap-pengeluaran">Memuat...</strong>
-              </div>
-              <div class="info-row">
-                <span>Saldo kas masjid saat ini</span>
-                <strong id="lap-saldo">Memuat...</strong>
-              </div>
-              <button type="button" class="box-link" id="btn-open-laporan">
-                Lihat laporan lengkap &rarr;
-              </button>
+          <div class="info-box">
+            <h2 class="section-title" style="font-size:20px;">Informasi Masjid</h2>
+            <div class="info-row"><span>Nama Masjid</span><strong id="kontak-nama">-</strong></div>
+            <div class="info-row"><span>Kota</span><strong id="kontak-kota">-</strong></div>
+            <div class="info-row"><span>Alamat</span><strong id="kontak-alamat" style="text-align:right;">-</strong></div>
+            <div class="info-row"><span>WhatsApp Resmi</span><strong id="kontak-telp">-</strong></div>
+            <div style="margin-top:8px;">
+              <a href="#kontak" id="kontak-wa-btn" target="_blank" rel="noopener" class="btn btn-maroon">Hubungi via WhatsApp</a>
             </div>
           </div>
-
-          <!-- Kabar & Kajian -->
-          <div id="kabar">
-            <h2 class="section-title" style="margin-bottom: 14px;">Kabar &amp; Kajian</h2>
-            <div class="info-box">
-              <div id="kabar-list">
-                <div class="agenda-item">Memuat jadwal kajian &amp; agenda masjid...</div>
+          <div class="info-box">
+            <h2 class="section-title" style="font-size:20px;">QRIS &amp; Rekening Infaq</h2>
+            <div class="qris-box" id="kontak-qris-box" style="margin-bottom:8px;">
+              <img id="kontak-qris-img" src="" alt="QRIS Masjid Al-Falah" />
+              <div style="font-size:12.5px;color:var(--text-muted);">Scan kode QRIS melalui aplikasi pembayaran / m-banking Anda.</div>
+            </div>
+            <div class="bank-box">
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Transfer Bank Resmi</div>
+                <div style="font-size:16px;font-weight:800;color:var(--maroon-dark);" id="kontak-bank-rek">-</div>
+                <div style="font-size:13px;" id="kontak-bank-an">-</div>
               </div>
-              <button type="button" class="box-link" id="btn-open-agenda">
-                Lihat semua agenda &rarr;
-              </button>
+              <button type="button" class="btn btn-outline" id="btn-kontak-copy">Salin No. Rekening</button>
             </div>
           </div>
         </div>
@@ -133,7 +303,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="footer" id="kontak">
+  <footer class="footer">
     <div class="container footer-inner">
       <div>
         <h3 class="footer-title" id="footer-masjid-name">Masjid Al-Falah Gadang</h3>
@@ -141,9 +311,10 @@
         <p class="footer-text" id="footer-wa">WhatsApp: -</p>
       </div>
       <div class="footer-actions">
-        <a href="#program" class="footer-pill">Program Amal</a>
+        <a href="#program" class="footer-pill" data-route="program">Program Amal</a>
+        <a href="#laporan" class="footer-pill" data-route="laporan">Laporan</a>
         <button type="button" class="footer-pill" style="border:none;cursor:pointer;font-family:inherit;" id="btn-footer-donasi">Donasi &amp; QRIS</button>
-        <a href="admin.html" class="footer-pill">Panel Admin Pengurus</a>
+        <a href="admin.html" class="footer-pill">Panel Admin</a>
       </div>
     </div>
   </footer>
@@ -176,88 +347,7 @@
     </div>
   </div>
 
-  <!-- Modal Jadwal Shalat -->
-  <div class="modal-backdrop" id="modal-sholat">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Jadwal Shalat Hari Ini</h3>
-        <button type="button" class="modal-close" data-close="modal-sholat">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p id="sholat-meta" style="margin-top:0;font-size:13px;color:var(--text-muted);">Memuat jadwal shalat...</p>
-        <div class="prayer-grid" id="sholat-grid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Hitung Zakat -->
-  <div class="modal-backdrop" id="modal-zakat">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Kalkulator Zakat</h3>
-        <button type="button" class="modal-close" data-close="modal-zakat">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="zakat-type">Jenis Zakat</label>
-          <select id="zakat-type" class="form-control">
-            <option value="penghasilan">Zakat Penghasilan (2.5%)</option>
-            <option value="maal">Zakat Maal / Tabungan (2.5%)</option>
-            <option value="fitrah">Zakat Fitrah (Per Jiwa)</option>
-          </select>
-        </div>
-        <div id="zakat-fields-income">
-          <div class="form-group">
-            <label for="zakat-amount">Total Penghasilan / Harta (Rp)</label>
-            <input type="number" id="zakat-amount" class="form-control" placeholder="Contoh: 10000000" min="0" />
-          </div>
-        </div>
-        <div id="zakat-fields-fitrah" style="display:none;">
-          <div class="form-group">
-            <label for="zakat-jiwa">Jumlah Jiwa</label>
-            <input type="number" id="zakat-jiwa" class="form-control" value="1" min="1" />
-          </div>
-          <div class="form-group">
-            <label for="zakat-harga-beras">Nominal Fitrah per Jiwa (Rp)</label>
-            <input type="number" id="zakat-harga-beras" class="form-control" value="45000" min="0" />
-          </div>
-        </div>
-        <button type="button" class="btn btn-maroon" id="btn-calc-zakat" style="width:100%;">Hitung Zakat</button>
-        <div class="zakat-result" id="zakat-result" style="display:none;">
-          <div style="font-size:13px;color:var(--text-muted);">Kewajiban Zakat Anda:</div>
-          <div style="font-size:24px;font-weight:800;color:var(--maroon-dark);margin:4px 0 8px;" id="zakat-nominal">Rp 0</div>
-          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;" id="zakat-note"></div>
-          <button type="button" class="btn btn-maroon" id="btn-zakat-bayar" style="font-size:13px;padding:8px 18px;">Salurkan via QRIS / Rekening</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Laporan Lengkap -->
-  <div class="modal-backdrop" id="modal-laporan">
-    <div class="modal-card wide">
-      <div class="modal-header">
-        <h3>Laporan Transparansi Keuangan Masjid</h3>
-        <button type="button" class="modal-close" data-close="modal-laporan">&times;</button>
-      </div>
-      <div class="modal-body" id="modal-laporan-body">
-        Memuat laporan...
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Semua Agenda -->
-  <div class="modal-backdrop" id="modal-agenda">
-    <div class="modal-card wide">
-      <div class="modal-header">
-        <h3>Agenda Kajian &amp; Kegiatan Masjid</h3>
-        <button type="button" class="modal-close" data-close="modal-agenda">&times;</button>
-      </div>
-      <div class="modal-body" id="modal-agenda-body">
-        Memuat agenda...
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="public-toast"></div>
 
   <script src="config.js"></script>
   <script src="js/api.js"></script>

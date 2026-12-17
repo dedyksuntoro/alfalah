@@ -25,6 +25,7 @@ require_once __DIR__ . '/controllers/TvRemoteController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/RoleController.php';
 require_once __DIR__ . '/controllers/SystemController.php';
+require_once __DIR__ . '/controllers/PublicController.php';
 
 Response::cors();
 
@@ -73,6 +74,11 @@ try {
                 'POST /api/tv/command',
             ],
         ], 'API Masjid Al-Falah aktif.');
+    }
+
+    // 0b. Endpoint Publik Read-Only Website
+    if ($path === '/public/overview' && $method === 'GET') {
+        PublicController::overview();
     }
 
     // 1. Auth & Profil Masjid
