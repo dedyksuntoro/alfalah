@@ -28,11 +28,10 @@
       <nav class="nav-links" id="nav-links">
         <a href="#beranda" class="nav-link active" data-route="beranda">Beranda</a>
         <a href="#program" class="nav-link" data-route="program">Program</a>
-        <a href="#laporan" class="nav-link" data-route="laporan">Laporan</a>
         <a href="#kabar" class="nav-link" data-route="kabar">Kabar &amp; Kajian</a>
         <a href="#sholat" class="nav-link" data-route="sholat">Jadwal &amp; Zakat</a>
+        <a href="#laporan" class="nav-link" data-route="laporan">Laporan</a>
         <a href="#kontak" class="nav-link" data-route="kontak">Kontak</a>
-        <a href="admin.html" class="nav-link-admin">Admin</a>
         <button type="button" class="btn btn-maroon" id="btn-top-donasi">Donasi</button>
       </nav>
 
@@ -47,11 +46,18 @@
         <div class="container">
           <div class="hero-card">
             <div class="hero-content">
-              <h1>Semua bisa beramal di Al Falah</h1>
-              <p>Masjid berdampak pada masyarakat. Pilih program, lalu bantu dengan dana, barang, atau tenaga.</p>
+              <span class="hero-visual-badge" id="hero-slide-badge" style="margin-bottom:12px;">Kajian &amp; Keilmuan</span>
+              <h1 id="hero-slide-title">Jadwal Kajian Masjid</h1>
+              <p id="hero-slide-desc">Ikuti kajian rutin Subuh, ba'da Maghrib, dan kajian tematik bersama asatidz di Masjid Al-Falah.</p>
               <div class="hero-actions">
-                <a href="#program" class="btn btn-white" data-route="program">Pilih program</a>
+                <a href="#sec-kajian" class="btn btn-white" id="hero-slide-cta">Lihat Detail</a>
                 <a href="#sholat" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.45);" data-route="sholat" id="hero-next-prayer">Jadwal Shalat</a>
+              </div>
+              <div class="hero-text-dots" id="hero-text-dots">
+                <button type="button" class="hero-text-dot active" data-htidx="0" aria-label="Slide 1"></button>
+                <button type="button" class="hero-text-dot" data-htidx="1" aria-label="Slide 2"></button>
+                <button type="button" class="hero-text-dot" data-htidx="2" aria-label="Slide 3"></button>
+                <button type="button" class="hero-text-dot" data-htidx="3" aria-label="Slide 4"></button>
               </div>
             </div>
             <div class="hero-visual" id="hero-visual">
@@ -78,47 +84,75 @@
 
       <section class="section">
         <div class="container">
-          <div class="section-header">
+          <div class="section-header" id="sec-kajian">
             <div>
-              <h2 class="section-title">Program Masjid Alfalah</h2>
-              <p class="section-subtitle">Salurkan infaq, wakaf, dan bantuan terbaik Anda untuk program yang sedang berjalan.</p>
+              <h2 class="section-title">Jadwal Kajian Masjid</h2>
+              <p class="section-subtitle">Kajian rutin dan tematik bersama asatidz di Masjid Al-Falah.</p>
             </div>
-            <a href="#program" class="box-link" data-route="program">Lihat semua program &rarr;</a>
+            <a href="#kabar" class="box-link" data-route="kabar">Lihat semua kajian &rarr;</a>
           </div>
-          <div class="program-grid" id="home-program-grid"></div>
+          <div class="program-grid" id="home-kajian-grid"></div>
+
+          <div class="section-header" id="sec-acara" style="margin-top:42px;">
+            <div>
+              <h2 class="section-title">Agenda Acara</h2>
+              <p class="section-subtitle">Kegiatan PHBI, sosial, dan syiar kemasyarakatan yang akan datang.</p>
+            </div>
+            <a href="#kabar" class="box-link" data-route="kabar">Lihat semua agenda &rarr;</a>
+          </div>
+          <div class="program-grid" id="home-acara-grid"></div>
+
+          <div class="section-header" id="sec-proyek" style="margin-top:42px;">
+            <div>
+              <h2 class="section-title">Proyek Pembangunan Masjid</h2>
+              <p class="section-subtitle">Sarana dan prasarana ibadah yang sedang dibangun dan ditingkatkan.</p>
+            </div>
+            <a href="#program" class="box-link" data-route="program">Lihat semua proyek &rarr;</a>
+          </div>
+          <div class="program-grid" id="home-proyek-grid"></div>
+
+          <div class="section-header" id="sec-donasi" style="margin-top:42px;">
+            <div>
+              <h2 class="section-title">Galang Dana &amp; Layanan Umat</h2>
+              <p class="section-subtitle">Program sosial, santunan yatim, dan layanan kemanusiaan Masjid Al-Falah.</p>
+            </div>
+            <a href="#program" class="box-link" data-route="program">Lihat semua donasi &rarr;</a>
+          </div>
+          <div class="program-grid" id="home-donasi-grid"></div>
         </div>
       </section>
 
       <section class="two-col-section">
         <div class="container">
-          <div class="two-col-grid">
+          <div class="section-header">
             <div>
-              <h2 class="section-title" style="margin-bottom: 14px;">Laporan terbuka</h2>
-              <div class="info-box">
-                <div class="info-row">
-                  <span>Dana masuk bulan ini</span>
-                  <strong id="lap-pemasukan">Memuat...</strong>
-                </div>
-                <div class="info-row">
-                  <span>Dana tersalurkan bulan ini</span>
-                  <strong id="lap-pengeluaran">Memuat...</strong>
-                </div>
-                <div class="info-row">
-                  <span>Saldo kas masjid saat ini</span>
-                  <strong id="lap-saldo">Memuat...</strong>
-                </div>
-                <a href="#laporan" class="box-link" data-route="laporan">Lihat laporan lengkap &rarr;</a>
-              </div>
+              <h2 class="section-title">Laporan Keuangan Masjid</h2>
+              <p class="section-subtitle">Transparansi arus kas, saldo per pos, dan mutasi terbaru bulan berjalan.</p>
             </div>
-
-            <div>
-              <h2 class="section-title" style="margin-bottom: 14px;">Kabar &amp; Kajian</h2>
-              <div class="info-box">
-                <div id="home-kabar-list">
-                  <div class="agenda-item">Memuat jadwal kajian &amp; agenda masjid...</div>
-                </div>
-                <a href="#kabar" class="box-link" data-route="kabar">Lihat semua agenda &rarr;</a>
-              </div>
+            <a href="#laporan" class="box-link" data-route="laporan">Lihat laporan lengkap &rarr;</a>
+          </div>
+          <div class="stats-grid" style="margin-bottom:20px;">
+            <div class="stat-card" style="border-left:4px solid var(--maroon);">
+              <div class="stat-label">Saldo Kas Masjid</div>
+              <div class="stat-value" id="lap-saldo">Memuat...</div>
+            </div>
+            <div class="stat-card" style="border-left:4px solid var(--emerald);">
+              <div class="stat-label">Dana Masuk Bulan Ini</div>
+              <div class="stat-value" style="color:var(--emerald);" id="lap-pemasukan">Memuat...</div>
+            </div>
+            <div class="stat-card" style="border-left:4px solid var(--gold);">
+              <div class="stat-label">Dana Tersalurkan Bulan Ini</div>
+              <div class="stat-value" style="color:var(--maroon);" id="lap-pengeluaran">Memuat...</div>
+            </div>
+          </div>
+          <div class="two-col-grid">
+            <div class="info-box">
+              <div style="font-weight:800;font-size:15px;color:var(--maroon-dark);">Saldo per Pos Kas</div>
+              <div id="home-pos-list"><div class="info-row"><span>Memuat pos kas...</span></div></div>
+            </div>
+            <div class="info-box">
+              <div style="font-weight:800;font-size:15px;color:var(--maroon-dark);">Mutasi Transaksi Terbaru</div>
+              <div id="home-tx-list"><div class="info-row"><span>Memuat transaksi...</span></div></div>
             </div>
           </div>
         </div>
@@ -281,6 +315,15 @@
             <div style="margin-top:8px;">
               <a href="#kontak" id="kontak-wa-btn" target="_blank" rel="noopener" class="btn btn-maroon">Hubungi via WhatsApp</a>
             </div>
+            <div style="margin-top:8px;">
+              <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Media Sosial Resmi</div>
+              <div class="social-links">
+                <a href="https://www.instagram.com/masjidalfalahgadang?lqvp=MXZpcnRjb2Zvb3R2ZQ==" target="_blank" rel="noopener" class="social-icon-btn" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></a>
+                <a href="https://www.tiktok.com/@masjidalfalahgadang?_r=1&_t=ZS-9BsZwAkapqZ" target="_blank" rel="noopener" class="social-icon-btn" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
+                <a href="https://youtube.com/@masjidalfalahgadangmalang?si=EL0v2cSKdD6njfEV" target="_blank" rel="noopener" class="social-icon-btn" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+                <a href="https://www.facebook.com/share/1FHL4Swn8c/?fb_share_wa_redirect=true" target="_blank" rel="noopener" class="social-icon-btn" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z"/></svg></a>
+              </div>
+            </div>
           </div>
           <div class="info-box">
             <h2 class="section-title" style="font-size:20px;">QRIS &amp; Rekening Infaq</h2>
@@ -310,14 +353,25 @@
         <p class="footer-text" id="footer-alamat">Jl. Raya Gadang, Malang</p>
         <p class="footer-text" id="footer-wa">WhatsApp: -</p>
       </div>
-      <div class="footer-actions">
-        <a href="#program" class="footer-pill" data-route="program">Program Amal</a>
-        <a href="#laporan" class="footer-pill" data-route="laporan">Laporan</a>
-        <button type="button" class="footer-pill" style="border:none;cursor:pointer;font-family:inherit;" id="btn-footer-donasi">Donasi &amp; QRIS</button>
-        <a href="admin.html" class="footer-pill">Panel Admin</a>
+      <div class="footer-actions social-links">
+        <a href="https://www.instagram.com/masjidalfalahgadang?lqvp=MXZpcnRjb2Zvb3R2ZQ==" target="_blank" rel="noopener" class="social-icon-btn" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></a>
+        <a href="https://www.tiktok.com/@masjidalfalahgadang?_r=1&_t=ZS-9BsZwAkapqZ" target="_blank" rel="noopener" class="social-icon-btn" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg></a>
+        <a href="https://youtube.com/@masjidalfalahgadangmalang?si=EL0v2cSKdD6njfEV" target="_blank" rel="noopener" class="social-icon-btn" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        <a href="https://www.facebook.com/share/1FHL4Swn8c/?fb_share_wa_redirect=true" target="_blank" rel="noopener" class="social-icon-btn" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z"/></svg></a>
       </div>
     </div>
   </footer>
+
+  <!-- Modal Detail Kajian / Acara -->
+  <div class="modal-backdrop" id="modal-info-detail">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-info-title">Detail Informasi</h3>
+        <button type="button" class="modal-close" data-close="modal-info-detail">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-info-body"></div>
+    </div>
+  </div>
 
   <!-- Modal Donasi & QRIS -->
   <div class="modal-backdrop" id="modal-donasi">
@@ -348,6 +402,7 @@
   </div>
 
   <div class="toast" id="public-toast"></div>
+  <button type="button" class="back-to-top" id="btn-back-to-top" aria-label="Kembali ke atas" title="Kembali ke atas">&uarr;</button>
 
   <script src="config.js"></script>
   <script src="js/api.js"></script>

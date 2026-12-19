@@ -17,7 +17,7 @@ class KajianController
             $rows = $pdo->query('SELECT * FROM kajian ORDER BY tanggal ASC, id DESC')->fetchAll();
         }
 
-        Response::json($rows);
+        Response::json(ImageHelper::sanitizeRows($rows));
     }
 
     public static function store(): void
@@ -71,8 +71,9 @@ class KajianController
         ]);
 
         $id = (int) $pdo->lastInsertId();
+        ImageHelper::handleUpload($pdo, 'kajian', $id, $body);
         $row = $pdo->query("SELECT * FROM kajian WHERE id = $id")->fetch();
-        Response::json($row, 'Jadwal kajian berhasil ditambahkan.', 201);
+        Response::json(ImageHelper::sanitizeRows([$row])[0], 'Jadwal kajian berhasil ditambahkan.', 201);
     }
 
     public static function update(int $id): void
@@ -100,8 +101,9 @@ class KajianController
             $stmt->execute($params);
         }
 
+        ImageHelper::handleUpload($pdo, 'kajian', $id, $body);
         $row = $pdo->query("SELECT * FROM kajian WHERE id = $id")->fetch();
-        Response::json($row, 'Jadwal kajian berhasil diperbarui.');
+        Response::json(ImageHelper::sanitizeRows([$row])[0], 'Jadwal kajian berhasil diperbarui.');
     }
 
     public static function destroy(int $id): void
@@ -128,7 +130,7 @@ class KajianController
             ];
         }
 
-        Response::json($rows);
+        Response::json(ImageHelper::sanitizeRows($rows));
     }
 
     public static function storeJenis(): void

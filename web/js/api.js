@@ -118,6 +118,11 @@
     return `${getBaseUrl()}/banners/${id}/image${qs}`;
   }
 
+  function getItemImageUrl(moduleKey, id, cacheKey = '') {
+    const qs = cacheKey ? `?v=${encodeURIComponent(cacheKey)}` : '';
+    return `${getBaseUrl()}/${moduleKey}/${id}/image${qs}`;
+  }
+
   function formatRupiah(val) {
     const num = Number(val || 0);
     return 'Rp ' + Math.round(num).toLocaleString('id-ID');
@@ -156,6 +161,7 @@
     request,
     getQrisImageUrl,
     getBannerImageUrl,
+    getItemImageUrl,
     formatRupiah,
     formatDateId,
     escapeHtml,

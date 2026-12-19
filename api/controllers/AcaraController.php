@@ -112,7 +112,7 @@ class AcaraController
             }
         }
 
-        Response::json($rows);
+        Response::json(ImageHelper::sanitizeRows($rows));
     }
 
     /**
@@ -208,6 +208,7 @@ class AcaraController
         ]);
 
         $id = (int) $pdo->lastInsertId();
+        ImageHelper::handleUpload($pdo, 'acara', $id, $body);
         $row = $pdo->query("
             SELECT a.*, p.nama_pos, p.kode_pos
             FROM acara a
@@ -219,7 +220,7 @@ class AcaraController
             self::syncAnggaranKeuangan($pdo, $row, isset($user['id']) ? (int) $user['id'] : null);
         }
 
-        Response::json($row, 'Acara berhasil ditambahkan dan anggaran disinkronkan ke kas keuangan.', 201);
+        Response::json(ImageHelper::sanitizeRows([$row])[0], 'Acara berhasil ditambahkan dan anggaran disinkronkan ke kas keuangan.', 201);
     }
 
     public static function update(int $id): void
@@ -270,6 +271,7 @@ class AcaraController
             $stmt->execute($params);
         }
 
+        ImageHelper::handleUpload($pdo, 'acara', $id, $body);
         $row = $pdo->query("
             SELECT a.*, p.nama_pos, p.kode_pos
             FROM acara a
@@ -281,7 +283,7 @@ class AcaraController
             self::syncAnggaranKeuangan($pdo, $row, isset($user['id']) ? (int) $user['id'] : null);
         }
 
-        Response::json($row, 'Acara berhasil diperbarui dan anggaran disinkronkan ke kas keuangan.');
+        Response::json(ImageHelper::sanitizeRows([$row])[0], 'Acara berhasil diperbarui dan anggaran disinkronkan ke kas keuangan.');
     }
 
     public static function destroy(int $id): void

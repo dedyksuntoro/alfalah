@@ -386,6 +386,13 @@ class Database
                         'fokus_acara','fokus_proyek','fokus_donasi','fokus_banner','pengumuman_penuh'
                     ) NOT NULL DEFAULT 'auto_slide'
                 ");
+
+                foreach (['kajian', 'acara', 'proyek', 'donasi'] as $imgTbl) {
+                    $col = $pdo->query("SHOW COLUMNS FROM `$imgTbl` LIKE 'image_data'")->fetchAll();
+                    if (empty($col)) {
+                        $pdo->exec("ALTER TABLE `$imgTbl` ADD COLUMN `image_mime` VARCHAR(50) NULL, ADD COLUMN `image_data` LONGTEXT NULL");
+                    }
+                }
             } catch (Throwable $ignore) {}
         } catch (Throwable $e) {
             // Abaikan jika tabel belum dibuat saat proses migrasi awal

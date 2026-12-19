@@ -103,7 +103,7 @@ class ProyekController
             $row = self::enrichRow($row);
         }
 
-        Response::json($rows);
+        Response::json(ImageHelper::sanitizeRows($rows));
     }
 
     public static function store(): void
@@ -154,6 +154,7 @@ class ProyekController
         ]);
 
         $id = (int) $pdo->lastInsertId();
+        ImageHelper::handleUpload($pdo, 'proyek', $id, $body);
         $row = $pdo->query("
             SELECT p.*, kp.nama_pos, kp.kode_pos,
                    0 AS donasi_masuk_transaksi, 0 AS realisasi_biaya_proyek, 0 AS jumlah_wakif
@@ -162,7 +163,7 @@ class ProyekController
             WHERE p.id = $id
         ")->fetch();
 
-        Response::json(self::enrichRow($row), 'Proyek berhasil ditambahkan.', 201);
+        Response::json(ImageHelper::sanitizeRows([self::enrichRow($row)])[0], 'Proyek berhasil ditambahkan.', 201);
     }
 
     public static function update(int $id): void
@@ -222,6 +223,7 @@ class ProyekController
                 ->execute(['pid' => (int) $body['pos_id'], 'prid' => $id]);
         }
 
+        ImageHelper::handleUpload($pdo, 'proyek', $id, $body);
         $row = $pdo->query("
             SELECT p.*, kp.nama_pos, kp.kode_pos,
                    COALESCE((SELECT SUM(nominal) FROM keuangan_transaksi WHERE proyek_id = p.id AND tipe = 'pemasukan'), 0) AS donasi_masuk_transaksi,
@@ -232,7 +234,7 @@ class ProyekController
             WHERE p.id = $id
         ")->fetch();
 
-        Response::json(self::enrichRow($row), 'Data proyek berhasil diperbarui.');
+        Response::json(ImageHelper::sanitizeRows([self::enrichRow($row)])[0], 'Data proyek berhasil diperbarui.');
     }
 
     public static function destroy(int $id): void

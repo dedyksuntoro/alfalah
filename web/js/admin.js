@@ -44,8 +44,18 @@
     if (e.target.id === 'admin-modal') closeModal();
   });
 
-  // Kompresi gambar di browser menggunakan Canvas (agar ringan di server & cepat di TV)
-  function compressImageFile(file, maxW = 1280, maxH = 720, quality = 0.85) {
+  // Interactive Canvas Cropper + Kompresi (wajib crop penuh sesuai rasio, geser & zoom)
+  function initImageCropper(mountEl, file, opts = {}) {
+    const outW = opts.width || 1280;
+    const outH = opts.height || 720;
+    const quality = opts.quality || 0.85;
+    let zoom = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
@@ -53,23 +63,69 @@
         const img = new Image();
         img.onerror = () => reject(new Error('File bukan gambar valid'));
         img.onload = () => {
-          let w = img.width;
-          let h = img.height;
-          if (w > maxW || h > maxH) {
-            const ratio = Math.min(maxW / w, maxH / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
+          mountEl.innerHTML = `
+            <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:700;color:var(--maroon-dark);">Crop Area (${outW} &times; ${outH} px)</span>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                <span>Zoom</span>
+                <input type="range" class="crop-zoom" min="1" max="3" step="0.05" value="1" style="width:110px;" />
+              </div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#111111;cursor:grab;">
+              <canvas class="crop-canvas" width="${outW}" height="${outH}" style="width:100%;height:auto;display:block;"></canvas>
+            </div>
+            <small style="color:var(--text-muted);display:block;margin-top:4px;">Geser gambar pada area preview untuk mengatur posisi crop.</small>
+          `;
+
+          const canvas = mountEl.querySelector('.crop-canvas');
           const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          const base64 = dataUrl.split(',')[1];
-          resolve({ base64, mime: 'image/jpeg', dataUrl, width: w, height: h });
+          const zoomEl = mountEl.querySelector('.crop-zoom');
+
+          const draw = () => {
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(0, 0, outW, outH);
+            const scale = Math.max(outW / img.width, outH / img.height) * zoom;
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            const maxOx = Math.max(0, (dw - outW) / 2);
+            const maxOy = Math.max(0, (dh - outH) / 2);
+            offsetX = Math.max(-maxOx, Math.min(maxOx, offsetX));
+            offsetY = Math.max(-maxOy, Math.min(maxOy, offsetY));
+            const dx = (outW - dw) / 2 + offsetX;
+            const dy = (outH - dh) / 2 + offsetY;
+            ctx.drawImage(img, dx, dy, dw, dh);
+          };
+
+          zoomEl.addEventListener('input', () => {
+            zoom = Number(zoomEl.value || 1);
+            draw();
+          });
+
+          canvas.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            canvas.setPointerCapture(e.pointerId);
+          });
+          canvas.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const rect = canvas.getBoundingClientRect();
+            const ratio = outW / (rect.width || outW);
+            offsetX += (e.clientX - startX) * ratio;
+            offsetY += (e.clientY - startY) * ratio;
+            startX = e.clientX;
+            startY = e.clientY;
+            draw();
+          });
+          canvas.addEventListener('pointerup', () => { dragging = false; });
+
+          draw();
+          resolve({
+            exportImage: () => {
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              return { base64: dataUrl.split(',')[1], mime: 'image/jpeg', dataUrl, width: outW, height: outH };
+            },
+          });
         };
         img.src = reader.result;
       };
@@ -240,7 +296,7 @@
     showToast,
     openModal,
     closeModal,
-    compressImageFile,
+    initImageCropper,
     reloadCurrent: () => loadModule(activeModule),
     loadModule,
   };

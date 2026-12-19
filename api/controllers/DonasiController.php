@@ -94,7 +94,7 @@ class DonasiController
             $r = self::enrichRow($r);
         }
 
-        Response::json($rows);
+        Response::json(ImageHelper::sanitizeRows($rows));
     }
 
     public static function store(): void
@@ -137,6 +137,7 @@ class DonasiController
         ]);
 
         $id = (int) $pdo->lastInsertId();
+        ImageHelper::handleUpload($pdo, 'donasi', $id, $body);
         $row = $pdo->query("
             SELECT d.*, p.nama_pos, p.kode_pos,
                    j.nama AS jamaah_nama, j.status AS jamaah_status, j.kategori_asnaf AS jamaah_kategori_asnaf, j.no_hp AS jamaah_no_hp,
@@ -147,7 +148,7 @@ class DonasiController
             WHERE d.id = $id
         ")->fetch();
 
-        Response::json(self::enrichRow($row), 'Program galang dana berhasil dibuat.', 201);
+        Response::json(ImageHelper::sanitizeRows([self::enrichRow($row)])[0], 'Program galang dana berhasil dibuat.', 201);
     }
 
     public static function update(int $id): void
@@ -198,6 +199,7 @@ class DonasiController
 
         self::syncSaldoDonasi($pdo, $id);
 
+        ImageHelper::handleUpload($pdo, 'donasi', $id, $body);
         $row = $pdo->query("
             SELECT d.*, p.nama_pos, p.kode_pos,
                    j.nama AS jamaah_nama, j.status AS jamaah_status, j.kategori_asnaf AS jamaah_kategori_asnaf, j.no_hp AS jamaah_no_hp,
@@ -210,7 +212,7 @@ class DonasiController
             WHERE d.id = $id
         ")->fetch();
 
-        Response::json(self::enrichRow($row), 'Program galang dana berhasil diperbarui.');
+        Response::json(ImageHelper::sanitizeRows([self::enrichRow($row)])[0], 'Program galang dana berhasil diperbarui.');
     }
 
     public static function destroy(int $id): void

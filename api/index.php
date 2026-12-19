@@ -10,6 +10,7 @@ require_once __DIR__ . '/core/Response.php';
 require_once __DIR__ . '/core/Database.php';
 require_once __DIR__ . '/core/JwtHelper.php';
 require_once __DIR__ . '/core/PrayerTimeCalculator.php';
+require_once __DIR__ . '/core/ImageHelper.php';
 
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/WaktuSholatController.php';
@@ -79,6 +80,9 @@ try {
     // 0b. Endpoint Publik Read-Only Website
     if ($path === '/public/overview' && $method === 'GET') {
         PublicController::overview();
+    }
+    if (preg_match('#^/(kajian|acara|proyek|donasi)/(\d+)/image$#', $path, $m) && $method === 'GET') {
+        ImageHelper::serve($m[1], (int) $m[2]);
     }
 
     // 1. Auth & Profil Masjid

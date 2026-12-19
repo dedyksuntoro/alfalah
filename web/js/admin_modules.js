@@ -8,16 +8,32 @@
     return global.AdminUI;
   }
 
+  const REQ_MARK = '<span class="req-mark" style="color:var(--danger);margin-left:3px;" title="Wajib diisi">*</span>';
+
+  function setFieldRequired(formEl, name, isReq) {
+    const wrap = formEl.querySelector(`[data-field="${name}"]`);
+    if (!wrap) return;
+    const input = wrap.querySelector('input, select, textarea');
+    const label = wrap.querySelector('label');
+    if (input) input.required = Boolean(isReq);
+    if (label) {
+      const existing = label.querySelector('.req-mark');
+      if (isReq && !existing) label.insertAdjacentHTML('beforeend', REQ_MARK);
+      else if (!isReq && existing) existing.remove();
+    }
+  }
+
   // Helper generic form modal builder
   function openEntityModal(title, fields, initial, onSubmit, hooks = {}) {
     const html = `
       <form id="entity-form">
         ${fields.map((f) => {
           const val = initial[f.name] ?? f.default ?? '';
+          const reqStar = f.required ? REQ_MARK : '';
           if (f.type === 'select') {
             return `
               <div class="form-group" data-field="${f.name}">
-                <label>${api.escapeHtml(f.label)}</label>
+                <label>${api.escapeHtml(f.label)}${reqStar}</label>
                 <select name="${f.name}" class="form-control" ${f.required ? 'required' : ''}>
                   ${(f.options || []).map((o) => `
                     <option value="${api.escapeHtml(o.value)}" ${String(val) === String(o.value) ? 'selected' : ''}>
@@ -31,7 +47,7 @@
           if (f.type === 'textarea') {
             return `
               <div class="form-group" data-field="${f.name}">
-                <label>${api.escapeHtml(f.label)}</label>
+                <label>${api.escapeHtml(f.label)}${reqStar}</label>
                 <textarea name="${f.name}" class="form-control" rows="3" ${f.required ? 'required' : ''}>${api.escapeHtml(val)}</textarea>
               </div>
             `;
@@ -41,15 +57,15 @@
             return `
               <div class="form-group" data-field="${f.name}" style="display:flex;align-items:center;gap:8px;">
                 <input type="checkbox" id="chk-${f.name}" name="${f.name}" value="1" ${checked ? 'checked' : ''} />
-                <label for="chk-${f.name}" style="margin:0;">${api.escapeHtml(f.label)}</label>
+                <label for="chk-${f.name}" style="margin:0;">${api.escapeHtml(f.label)}${reqStar}</label>
               </div>
             `;
           }
           const inputVal = f.type === 'date' && val ? String(val).slice(0, 10) : val;
           return `
             <div class="form-group" data-field="${f.name}">
-              <label>${api.escapeHtml(f.label)}</label>
-              <input type="${f.type || 'text'}" name="${f.name}" class="form-control" value="${api.escapeHtml(inputVal)}" ${f.required ? 'required' : ''} ${f.step ? `step="${f.step}"` : ''} />
+              <label>${api.escapeHtml(f.label)}${reqStar}</label>
+              <input type="${f.type || 'text'}" name="${f.name}" class="form-control" value="${api.escapeHtml(inputVal)}" ${f.required ? 'required' : ''} ${f.step ? `step="${f.step}"` : ''} ${f.min !== undefined ? `min="${f.min}"` : ''} />
             </div>
           `;
         }).join('')}
@@ -89,6 +105,80 @@
     });
   }
 
+  function formatLabel(str) {
+    if (!str) return '-';
+    return String(str).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function drawBarChart(canvas, labels, datasets) {
+    if (!canvas || !labels.length) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rectW = canvas.parentElement?.clientWidth || 520;
+    const rectH = 220;
+    canvas.width = rectW * dpr;
+    canvas.height = rectH * dpr;
+    canvas.style.width = rectW + 'px';
+    canvas.style.height = rectH + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const pad = { top: 28, right: 14, bottom: 34, left: 52 };
+    const cw = rectW - pad.left - pad.right;
+    const ch = rectH - pad.top - pad.bottom;
+    const allVals = datasets.flatMap((d) => d.values);
+    const maxVal = Math.max(1, ...allVals);
+
+    const fmtShort = (v) => {
+      if (v >= 1e9) return (v / 1e9).toFixed(1) + 'M';
+      if (v >= 1e6) return (v / 1e6).toFixed(1) + 'Jt';
+      if (v >= 1e3) return Math.round(v / 1e3) + 'rb';
+      return String(Math.round(v));
+    };
+
+    ctx.clearRect(0, 0, rectW, rectH);
+    ctx.font = '11px Plus Jakarta Sans, sans-serif';
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + ch - (ch * i) / 4;
+      ctx.strokeStyle = '#EAE4DE';
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + cw, y);
+      ctx.stroke();
+      ctx.fillStyle = '#6E6561';
+      ctx.textAlign = 'right';
+      ctx.fillText(fmtShort((maxVal * i) / 4), pad.left - 6, y + 4);
+    }
+
+    // Legend
+    let lx = pad.left;
+    datasets.forEach((ds) => {
+      ctx.fillStyle = ds.color;
+      ctx.fillRect(lx, 6, 10, 10);
+      ctx.fillStyle = '#2B2523';
+      ctx.textAlign = 'left';
+      ctx.fillText(ds.label, lx + 14, 15);
+      lx += ctx.measureText(ds.label).width + 28;
+    });
+
+    const groupW = cw / labels.length;
+    const barW = Math.min(22, Math.max(6, (groupW * 0.7) / datasets.length));
+    labels.forEach((lbl, idx) => {
+      const gx = pad.left + idx * groupW + (groupW - barW * datasets.length) / 2;
+      datasets.forEach((ds, di) => {
+        const val = Math.max(0, Number(ds.values[idx] || 0));
+        const bh = (val / maxVal) * ch;
+        const bx = gx + di * barW;
+        const by = pad.top + ch - bh;
+        ctx.fillStyle = ds.color;
+        ctx.fillRect(bx, by, barW - 2, bh);
+      });
+      ctx.fillStyle = '#6E6561';
+      ctx.textAlign = 'center';
+      const shortLbl = String(lbl).length > 10 ? String(lbl).slice(0, 9) + '..' : String(lbl);
+      ctx.fillText(shortLbl, pad.left + idx * groupW + groupW / 2, rectH - 12);
+    });
+  }
+
   // =========================================================================
   // 1. DASHBOARD
   // =========================================================================
@@ -122,8 +212,19 @@
           <div class="stat-label">Status Smart TV</div>
           <div class="stat-value" style="font-size:16px;">
             ${tvCfg.is_tv_online ? '<span class="badge badge-green">ONLINE</span>' : '<span class="badge badge-amber">STANDBY</span>'}
-            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Mode: ${api.escapeHtml(tvCfg.mode_tampilan || 'auto_slide')}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Mode: ${api.escapeHtml(formatLabel(tvCfg.mode_tampilan || 'auto_slide'))}</div>
           </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-bottom:20px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header"><h3 class="card-title">Tren Pemasukan &amp; Pengeluaran</h3></div>
+          <div style="width:100%;"><canvas id="dash-trend-chart"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header"><h3 class="card-title">Saldo per Pos Kas</h3></div>
+          <div style="width:100%;"><canvas id="dash-pos-chart"></canvas></div>
         </div>
       </div>
 
@@ -140,6 +241,22 @@
         </div>
       </div>
     `;
+
+    const tren = Array.isArray(kas.tren_bulanan) ? kas.tren_bulanan : [];
+    const perPos = Array.isArray(kas.saldo_per_pos) ? kas.saldo_per_pos : [];
+    drawBarChart(
+      document.getElementById('dash-trend-chart'),
+      tren.map((t) => t.label_bulan),
+      [
+        { label: 'Pemasukan', color: '#059669', values: tren.map((t) => t.pemasukan || 0) },
+        { label: 'Pengeluaran', color: '#6A1B21', values: tren.map((t) => t.pengeluaran || 0) },
+      ]
+    );
+    drawBarChart(
+      document.getElementById('dash-pos-chart'),
+      perPos.map((p) => p.nama_pos),
+      [{ label: 'Saldo Pos', color: '#D97706', values: perPos.map((p) => Math.max(0, Number(p.saldo_pos || 0))) }]
+    );
 
     document.getElementById('dash-edit-masjid')?.addEventListener('click', () => {
       ui().loadModule('keuangan');
@@ -279,7 +396,7 @@
           { name: 'pos_id', label: 'Pos Kas', type: 'select', required: true, options: posList.map((p) => ({ value: p.id, label: p.nama_pos })) },
           { name: 'kategori_id', label: 'Kategori', type: 'select', required: true, options: katList.map((k) => ({ value: k.id, label: `${k.nama_kategori} (${k.tipe})` })) },
           { name: 'judul', label: 'Judul / Keterangan Singkat', required: true },
-          { name: 'nominal', label: 'Nominal (Rp)', type: 'number', required: true },
+          { name: 'nominal', label: 'Nominal (Rp)', type: 'number', min: 1, required: true },
           { name: 'tanggal', label: 'Tanggal', type: 'date', required: true, default: new Date().toISOString().slice(0, 10) },
           { name: 'metode_pembayaran', label: 'Metode', type: 'select', options: [{ value: 'tunai', label: 'Tunai' }, { value: 'transfer', label: 'Transfer' }, { value: 'qris', label: 'QRIS' }] },
           { name: 'donatur_atau_penerima', label: 'Donatur / Penerima' },
@@ -407,7 +524,7 @@
         document.getElementById('btn-add-kat')?.addEventListener('click', () => {
           openEntityModal('Tambah Kategori', [
             { name: 'nama_kategori', label: 'Nama Kategori', required: true },
-            { name: 'tipe', label: 'Tipe', type: 'select', options: [{ value: 'pemasukan', label: 'Pemasukan' }, { value: 'pengeluaran', label: 'Pengeluaran' }] },
+            { name: 'tipe', label: 'Tipe', type: 'select', required: true, options: [{ value: 'pemasukan', label: 'Pemasukan' }, { value: 'pengeluaran', label: 'Pengeluaran' }] },
           ], {}, (p) => api.request('/keuangan/kategori', { method: 'POST', body: p }));
         });
         container.querySelectorAll('.btn-del-kat').forEach((btn) => {
@@ -433,7 +550,7 @@
             <div class="card-header"><h3 class="card-title">Pengaturan Rekening Infaq, Profil Masjid &amp; QRIS</h3></div>
             <form id="form-masjid-qris">
               <div class="form-grid">
-                <div class="form-group"><label>Nama Masjid</label><input name="nama_masjid" class="form-control" value="${api.escapeHtml(m.nama_masjid || '')}" required /></div>
+                <div class="form-group"><label>Nama Masjid${REQ_MARK}</label><input name="nama_masjid" class="form-control" value="${api.escapeHtml(m.nama_masjid || '')}" required /></div>
                 <div class="form-group"><label>Kota / Kabupaten</label><input name="kota" class="form-control" value="${api.escapeHtml(m.kota || '')}" /></div>
                 <div class="form-group"><label>Nomor Telepon / WhatsApp</label><input name="kontak_wa" class="form-control" value="${api.escapeHtml(m.kontak_wa || '')}" /></div>
                 <div class="form-group"><label>Alamat Lengkap</label><input name="alamat" class="form-control" value="${api.escapeHtml(m.alamat || '')}" /></div>
@@ -453,6 +570,7 @@
                   ${hasQris ? '<button type="button" class="btn btn-danger btn-sm" id="btn-remove-qris">Hapus QRIS Saat Ini</button>' : ''}
                 </div>
               </div>
+              <div id="qris-crop-wrap" style="max-width:420px;margin-bottom:14px;display:none;"></div>
               ${canUpdate ? '<button type="submit" class="btn btn-primary">Simpan Pengaturan &amp; QRIS</button>' : ''}
             </form>
           </div>
@@ -460,12 +578,16 @@
         container.innerHTML = renderTabs() + bodyHtml;
         attachTabListeners();
 
+        let qrisCropper = null;
         document.getElementById('qris-file-input')?.addEventListener('change', async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
           try {
-            pendingQris = await ui().compressImageFile(file, 700, 700, 0.88);
+            const cropWrap = document.getElementById('qris-crop-wrap');
+            cropWrap.style.display = 'block';
+            qrisCropper = await ui().initImageCropper(cropWrap, file, { width: 600, height: 700, quality: 0.88 });
             removeQris = false;
+            pendingQris = qrisCropper.exportImage();
             const img = document.getElementById('qris-preview-img');
             img.src = pendingQris.dataUrl;
             img.style.display = 'block';
@@ -476,12 +598,15 @@
         document.getElementById('btn-remove-qris')?.addEventListener('click', () => {
           removeQris = true;
           pendingQris = null;
+          qrisCropper = null;
+          document.getElementById('qris-crop-wrap').style.display = 'none';
           document.getElementById('qris-preview-img').style.display = 'none';
           document.getElementById('qris-preview-empty').style.display = 'block';
         });
 
         document.getElementById('form-masjid-qris')?.addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (qrisCropper) pendingQris = qrisCropper.exportImage();
           const fd = new FormData(e.target);
           const payload = {
             nama_masjid: fd.get('nama_masjid'),
@@ -660,14 +785,14 @@
           <form id="form-catatan-mutasi" style="background:var(--cream);padding:12px;border-radius:10px;margin-bottom:16px;">
             <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:var(--maroon-dark);">Catat Pemasukan / Penyaluran Baru</div>
             <div class="form-grid">
-              <div class="form-group"><label>Tipe</label>
-                <select name="tipe" class="form-control">
+              <div class="form-group"><label>Tipe${REQ_MARK}</label>
+                <select name="tipe" class="form-control" required>
                   <option value="pemasukan">Pemasukan (Dana Masuk)</option>
                   <option value="pengeluaran">Pengeluaran (Penyaluran / Biaya)</option>
                 </select>
               </div>
-              <div class="form-group"><label>Nominal (Rp)</label><input type="number" name="nominal" class="form-control" min="1" required /></div>
-              <div class="form-group"><label>Tanggal</label><input type="date" name="tanggal" class="form-control" value="${new Date().toISOString().slice(0, 10)}" required /></div>
+              <div class="form-group"><label>Nominal (Rp)${REQ_MARK}</label><input type="number" name="nominal" class="form-control" min="1" required /></div>
+              <div class="form-group"><label>Tanggal${REQ_MARK}</label><input type="date" name="tanggal" class="form-control" value="${new Date().toISOString().slice(0, 10)}" required /></div>
               <div class="form-group"><label>Metode</label>
                 <select name="metode_pembayaran" class="form-control">
                   <option value="tunai">Tunai</option>
@@ -749,6 +874,7 @@
       { label: 'Waktu', render: (r) => api.escapeHtml(String(r.waktu_mulai || '').slice(0, 5)) },
       { label: 'TV', render: (r) => String(r.tampil_di_tv) === '1' ? '<span class="badge badge-green">Ya</span>' : '<span class="badge badge-amber">Tidak</span>' },
     ], {
+      enableImageUpload: true,
       headerActions: api.can('kajian', 'create') ? '<button class="btn btn-secondary btn-sm" id="btn-add-jenis-kajian">+ Jenis Kajian</button>' : '',
       formHooks: {
         onOpen: (formEl) => {
@@ -777,7 +903,7 @@
     const today = new Date().toISOString().slice(0, 10);
     const fields = [
       { name: 'nama_acara', label: 'Nama Acara', required: true },
-      { name: 'kategori', label: 'Kategori', type: 'select', required: true, options: [{ value: 'phbi', label: 'PHBI' }, { value: 'sosial', label: 'Sosial' }, { value: 'pendidikan', label: 'Pendidikan' }, { value: 'lainnya', label: 'Lainnya' }] },
+      { name: 'kategori', label: 'Kategori', type: 'select', required: true, options: [{ value: 'phbi', label: 'PHBI' }, { value: 'sosial', label: 'Sosial' }, { value: 'ramadhan', label: 'Ramadhan' }, { value: 'qurban', label: 'Qurban' }, { value: 'pemuda', label: 'Pemuda / Remas' }, { value: 'lainnya', label: 'Lainnya' }] },
       { name: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date', required: true, default: today },
       { name: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date', default: today },
       { name: 'waktu', label: 'Waktu (mis. 08:00 - 11:00 WIB)', required: true, default: '08:00 - 11:00 WIB' },
@@ -794,7 +920,17 @@
       { label: 'Tanggal', render: (r) => api.escapeHtml(api.formatDateId(r.tanggal_mulai)) },
       { label: 'Waktu & Lokasi', render: (r) => api.escapeHtml(`${r.waktu || '-'} • ${r.lokasi || '-'}`) },
       { label: 'TV', render: (r) => String(r.tampil_di_tv) === '1' ? '<span class="badge badge-green">Ya</span>' : '<span class="badge badge-amber">Tidak</span>' },
-    ]);
+    ], {
+      enableImageUpload: true,
+      formHooks: {
+        onOpen: (formEl) => {
+          const angInput = formEl.querySelector('[name="anggaran"]');
+          const syncPosReq = () => setFieldRequired(formEl, 'pos_id', Number(angInput.value || 0) > 0);
+          angInput.addEventListener('input', syncPosReq);
+          syncPosReq();
+        },
+      },
+    });
   }
 
   async function proyek(container) {
@@ -805,7 +941,7 @@
     const fields = [
       { name: 'nama_proyek', label: 'Nama Proyek', required: true },
       { name: 'pos_id', label: 'Pos Kas Penampung', type: 'select', required: true, options: posList.map((p) => ({ value: p.id, label: p.nama_pos })) },
-      { name: 'target_dana', label: 'Target Dana (Rp)', type: 'number', required: true },
+      { name: 'target_dana', label: 'Target Dana (Rp)', type: 'number', min: 1, required: true },
       { name: 'persentase_fisik', label: 'Progres Fisik (%)', type: 'number', default: 0 },
       { name: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date', required: true, default: today },
       { name: 'target_selesai', label: 'Target Selesai', type: 'date' },
@@ -820,6 +956,7 @@
       { label: 'Fisik', render: (r) => `${Number(r.persentase_fisik || 0)}%` },
       { label: 'Status', render: (r) => `<span class="badge badge-maroon">${api.escapeHtml(r.status || 'berjalan')}</span>` },
     ], {
+      enableImageUpload: true,
       extraRowActions: (r) => `<button class="btn btn-primary btn-sm btn-proyek-mutasi" data-id="${r.id}">Mutasi</button>`,
       onRendered: () => {
         container.querySelectorAll('.btn-proyek-mutasi').forEach((btn) => {
@@ -842,7 +979,7 @@
       { name: 'kategori', label: 'Kategori', type: 'select', required: true, options: [{ value: 'kemanusiaan', label: 'Kemanusiaan' }, { value: 'pendidikan', label: 'Pendidikan' }, { value: 'kesehatan', label: 'Kesehatan' }, { value: 'yatim', label: 'Yatim & Dhuafa' }] },
       { name: 'penerima_manfaat', label: 'Penerima Manfaat', required: true },
       { name: 'pos_id', label: 'Pos Kas Penampung', type: 'select', required: true, options: posList.map((p) => ({ value: p.id, label: p.nama_pos })) },
-      { name: 'target_dana', label: 'Target Dana (Rp)', type: 'number', required: true },
+      { name: 'target_dana', label: 'Target Dana (Rp)', type: 'number', min: 1, required: true },
       { name: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date', required: true, default: today },
       { name: 'batas_waktu', label: 'Batas Waktu', type: 'date' },
       { name: 'penanggung_jawab', label: 'Penanggung Jawab' },
@@ -855,6 +992,7 @@
       { label: 'Terkumpul / Target', render: (r) => `${api.formatRupiah(r.dana_terkumpul)} / ${api.formatRupiah(r.target_dana)}` },
       { label: 'Status', render: (r) => `<span class="badge badge-green">${api.escapeHtml(r.status || 'aktif')}</span>` },
     ], {
+      enableImageUpload: true,
       extraRowActions: (r) => `<button class="btn btn-primary btn-sm btn-donasi-mutasi" data-id="${r.id}">Mutasi</button>`,
       onRendered: () => {
         container.querySelectorAll('.btn-donasi-mutasi').forEach((btn) => {
@@ -873,10 +1011,10 @@
     const asnafList = Array.isArray(resAsnaf.data) ? resAsnaf.data : [];
     const fields = [
       { name: 'nama', label: 'Nama Lengkap', required: true },
-      { name: 'no_hp', label: 'No. HP / WhatsApp' },
+      { name: 'no_hp', label: 'No. HP / WhatsApp', required: true },
       { name: 'tanggal_lahir', label: 'Tanggal Lahir', type: 'date' },
-      { name: 'alamat', label: 'Alamat', type: 'textarea' },
-      { name: 'status', label: 'Status', type: 'select', options: [{ value: 'jamaah', label: 'Jamaah Umum' }, { value: 'mustahik', label: 'Mustahik' }, { value: 'yatim', label: 'Anak Yatim' }] },
+      { name: 'alamat', label: 'Alamat', type: 'textarea', required: true },
+      { name: 'status', label: 'Status', type: 'select', required: true, options: [{ value: 'jamaah', label: 'Jamaah Umum' }, { value: 'mustahik', label: 'Mustahik' }, { value: 'yatim_dhuafa', label: 'Yatim / Dhuafa' }] },
       { name: 'kategori_asnaf', label: 'Kategori Asnaf (jika mustahik)', type: 'select', options: [{ value: '', label: '-- Tidak Ada --' }, ...asnafList.map((a) => ({ value: a.nama_asnaf, label: a.nama_asnaf }))] },
       { name: 'pekerjaan', label: 'Pekerjaan' },
       { name: 'pendidikan', label: 'Pendidikan' },
@@ -892,7 +1030,7 @@
     renderCrudTable(container, 'Data Jamaah & Mustahik', list, '/jamaah', 'jamaah', fields, [
       { label: 'Nama', render: (r) => `<strong>${api.escapeHtml(r.nama)}</strong>` },
       { label: 'No. HP', render: (r) => api.escapeHtml(r.no_hp || '-') },
-      { label: 'Status', render: (r) => `<span class="badge badge-maroon">${api.escapeHtml(r.status || 'jamaah')}</span>` },
+      { label: 'Status', render: (r) => `<span class="badge badge-maroon">${api.escapeHtml(formatLabel(r.status || 'jamaah'))}</span>` },
       { label: 'Alamat', render: (r) => api.escapeHtml(r.alamat || '-') },
     ], {
       headerActions: api.can('jamaah', 'create') ? '<button class="btn btn-secondary btn-sm" id="btn-add-asnaf">+ Asnaf</button>' : '',
@@ -913,9 +1051,13 @@
           const bantuanFields = ['kategori_asnaf', 'bantuan_pemerintah', 'kondisi_khusus', 'pendidikan', 'kebutuhan_utama'];
           const syncStatus = () => {
             const st = statusSel.value;
+            const isYatim = st === 'yatim_dhuafa' || st === 'yatim';
             mustahikOnly.forEach((n) => { formEl.querySelector(`[data-field="${n}"]`).style.display = st === 'mustahik' ? 'block' : 'none'; });
-            bantuanFields.forEach((n) => { formEl.querySelector(`[data-field="${n}"]`).style.display = (st === 'mustahik' || st === 'yatim') ? 'block' : 'none'; });
-            formEl.querySelector('[data-field="status_orang_tua"]').style.display = st === 'yatim' ? 'block' : 'none';
+            bantuanFields.forEach((n) => { formEl.querySelector(`[data-field="${n}"]`).style.display = (st === 'mustahik' || isYatim) ? 'block' : 'none'; });
+            formEl.querySelector('[data-field="status_orang_tua"]').style.display = isYatim ? 'block' : 'none';
+            setFieldRequired(formEl, 'kategori_asnaf', st === 'mustahik');
+            setFieldRequired(formEl, 'status_orang_tua', isYatim);
+            setFieldRequired(formEl, 'pendidikan', isYatim);
           };
           statusSel.addEventListener('change', syncStatus);
           syncStatus();
@@ -988,6 +1130,57 @@
     const canUpdate = api.can(permKey, 'update');
     const canDelete = api.can(permKey, 'delete');
 
+    const baseHooks = opts.formHooks || {};
+    const mergedHooks = !opts.enableImageUpload ? baseHooks : {
+      extraHtml: (initial) => {
+        const hasImg = String(initial.has_image || '') === '1';
+        return `
+          ${baseHooks.extraHtml ? baseHooks.extraHtml(initial) : ''}
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">Gambar Tampilan Website (Opsional)</label>
+            <small style="color:var(--text-muted);display:block;margin-bottom:8px;">Ukuran ideal: <strong>800 &times; 500 px (rasio 16:10)</strong>. Hanya tampil di website publik; otomatis crop &amp; kompres.</small>
+            ${hasImg ? `
+              <div id="item-existing-img-wrap" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;">
+                <img src="${api.escapeHtml(api.getItemImageUrl(permKey, initial.id, initial.updated_at || ''))}" style="width:110px;height:68px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" alt="Gambar" />
+                <button type="button" class="btn btn-danger btn-sm" id="btn-rm-item-img">Hapus Gambar</button>
+              </div>
+            ` : ''}
+            <input type="file" id="item-img-file" accept="image/*" class="form-control" />
+            <div id="item-img-crop-wrap" style="margin-top:10px;display:none;"></div>
+          </div>
+        `;
+      },
+      onOpen: (formEl, initial) => {
+        if (baseHooks.onOpen) baseHooks.onOpen(formEl, initial);
+        formEl._itemCropper = null;
+        formEl._removeItemImg = false;
+        formEl.querySelector('#item-img-file')?.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const wrap = formEl.querySelector('#item-img-crop-wrap');
+          wrap.style.display = 'block';
+          formEl._removeItemImg = false;
+          formEl._itemCropper = await ui().initImageCropper(wrap, f, { width: 800, height: 500, quality: 0.85, defaultMode: 'cover' });
+        });
+        formEl.querySelector('#btn-rm-item-img')?.addEventListener('click', () => {
+          formEl._removeItemImg = true;
+          formEl._itemCropper = null;
+          formEl.querySelector('#item-existing-img-wrap').style.display = 'none';
+          formEl.querySelector('#item-img-crop-wrap').style.display = 'none';
+        });
+      },
+      onBeforeSubmit: (payload, formEl) => {
+        if (baseHooks.onBeforeSubmit) baseHooks.onBeforeSubmit(payload, formEl);
+        if (formEl._itemCropper) {
+          const exp = formEl._itemCropper.exportImage();
+          payload.image_base64 = exp.base64;
+          payload.image_mime = exp.mime;
+        } else if (formEl._removeItemImg) {
+          payload.remove_image = true;
+        }
+      },
+    };
+
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
@@ -1020,12 +1213,12 @@
     `;
 
     document.getElementById('btn-crud-add')?.addEventListener('click', () => {
-      openEntityModal(`Tambah ${title}`, fields, {}, (p) => api.request(endpoint, { method: 'POST', body: p }), opts.formHooks || {});
+      openEntityModal(`Tambah ${title}`, fields, {}, (p) => api.request(endpoint, { method: 'POST', body: p }), mergedHooks);
     });
     container.querySelectorAll('.btn-crud-edit').forEach((btn) => {
       btn.addEventListener('click', () => {
         const row = list.find((x) => String(x.id) === btn.getAttribute('data-id'));
-        if (row) openEntityModal(`Edit ${title}`, fields, row, (p) => api.request(`${endpoint}/${row.id}`, { method: 'PUT', body: p }), opts.formHooks || {});
+        if (row) openEntityModal(`Edit ${title}`, fields, row, (p) => api.request(`${endpoint}/${row.id}`, { method: 'PUT', body: p }), mergedHooks);
       });
     });
     container.querySelectorAll('.btn-crud-del').forEach((btn) => {
@@ -1081,13 +1274,11 @@
       ui().openModal('Upload Banner Baru (Otomatis Kompres HD)', `
         <form id="form-upload-banner">
           <div class="form-group">
-            <label>Pilih Gambar Banner</label>
+            <label>Pilih Gambar Banner${REQ_MARK}</label>
             <input type="file" id="banner-file" accept="image/*" class="form-control" required />
             <small style="color:var(--text-muted);">Gambar akan otomatis dikompres ke HD (1280x720) agar ringan di server namun tajam di TV.</small>
           </div>
-          <div id="banner-preview-wrap" style="margin-bottom:14px;display:none;">
-            <img id="banner-preview-img" style="width:100%;border-radius:10px;" alt="Preview" />
-          </div>
+          <div id="banner-preview-wrap" style="margin-bottom:14px;display:none;"></div>
           <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button type="button" class="btn btn-secondary" onclick="window.AdminUI.closeModal()">Batal</button>
             <button type="submit" class="btn btn-primary" id="btn-submit-banner">Upload Sekarang</button>
@@ -1095,18 +1286,19 @@
         </form>
       `);
 
-      let compressed = null;
+      let bannerCropper = null;
       document.getElementById('banner-file').addEventListener('change', async (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
-        compressed = await ui().compressImageFile(f, 1280, 720, 0.85);
-        document.getElementById('banner-preview-img').src = compressed.dataUrl;
-        document.getElementById('banner-preview-wrap').style.display = 'block';
+        const wrap = document.getElementById('banner-preview-wrap');
+        wrap.style.display = 'block';
+        bannerCropper = await ui().initImageCropper(wrap, f, { width: 1280, height: 720, quality: 0.85, defaultMode: 'cover' });
       });
 
       document.getElementById('form-upload-banner').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!compressed) return alert('Pilih gambar terlebih dahulu.');
+        if (!bannerCropper) return alert('Pilih gambar terlebih dahulu.');
+        const compressed = bannerCropper.exportImage();
         try {
           await api.request('/banners', {
             method: 'POST',
@@ -1187,6 +1379,7 @@
             <div class="stat-card"><div class="stat-label">Pengeluaran Bulan Ini</div><div class="stat-value" style="color:var(--danger);">${api.formatRupiah(kas.pengeluaran_bulan ?? 0)}</div></div>
             <div class="stat-card"><div class="stat-label">Saldo Akhir Bulan</div><div class="stat-value">${api.formatRupiah(kas.saldo_akhir_bulan ?? 0)}</div></div>
           </div>
+          <div style="margin-bottom:18px;"><canvas id="lap-kas-chart"></canvas></div>
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Pos Kas</th><th>Pemasukan</th><th>Pengeluaran</th><th>Saldo Pos</th></tr></thead>
@@ -1205,6 +1398,7 @@
         `;
       } else if (lapTab === 'proyek') {
         tabBody = `
+          <div style="margin-bottom:18px;"><canvas id="lap-proyek-chart"></canvas></div>
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Nama Proyek</th><th>Target</th><th>Terkumpul</th><th>Realisasi</th><th>Fisik</th><th>Status</th></tr></thead>
@@ -1216,7 +1410,7 @@
                     <td style="color:var(--emerald);">${api.formatRupiah(p.dana_terkumpul || 0)}</td>
                     <td style="color:var(--danger);">${api.formatRupiah(p.realisasi_biaya_proyek || 0)}</td>
                     <td>${Number(p.persentase_fisik || 0)}%</td>
-                    <td><span class="badge badge-maroon">${api.escapeHtml(p.status || '-')}</span></td>
+                    <td><span class="badge badge-maroon">${api.escapeHtml(formatLabel(p.status || '-'))}</span></td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -1257,7 +1451,7 @@
                 ${jamaahItems.length === 0 ? '<tr><td colspan="4">Belum ada data jamaah.</td></tr>' : jamaahItems.slice(0, 50).map((j) => `
                   <tr>
                     <td><strong>${api.escapeHtml(j.nama)}</strong></td>
-                    <td><span class="badge badge-maroon">${api.escapeHtml(j.status || '-')}</span></td>
+                    <td><span class="badge badge-maroon">${api.escapeHtml(formatLabel(j.status || '-'))}</span></td>
                     <td>${api.escapeHtml(j.kategori_asnaf || '-')}</td>
                     <td>${api.escapeHtml(j.alamat || '-')}</td>
                   </tr>
@@ -1293,6 +1487,27 @@
           render();
         });
       });
+
+      if (lapTab === 'kas') {
+        const tren = Array.isArray(kas.tren_bulanan) ? kas.tren_bulanan : [];
+        drawBarChart(
+          document.getElementById('lap-kas-chart'),
+          tren.map((t) => t.label_bulan),
+          [
+            { label: 'Pemasukan', color: '#059669', values: tren.map((t) => t.pemasukan || 0) },
+            { label: 'Pengeluaran', color: '#6A1B21', values: tren.map((t) => t.pengeluaran || 0) },
+          ]
+        );
+      } else if (lapTab === 'proyek') {
+        drawBarChart(
+          document.getElementById('lap-proyek-chart'),
+          proyekList.map((p) => p.nama_proyek),
+          [
+            { label: 'Target Dana', color: '#D97706', values: proyekList.map((p) => p.target_dana || 0) },
+            { label: 'Terkumpul', color: '#059669', values: proyekList.map((p) => p.dana_terkumpul || 0) },
+          ]
+        );
+      }
 
       document.getElementById('lap-month')?.addEventListener('change', (e) => {
         selectedBulan = e.target.value || defaultBulan;
@@ -1576,7 +1791,7 @@
       const currentPerms = new Set(Array.isArray(existing?.permissions) ? existing.permissions.map(String) : []);
       ui().openModal(existing ? `Edit Peran: ${existing.nama_role}` : 'Tambah Peran Baru', `
         <form id="form-role">
-          <div class="form-group"><label>Nama Peran</label><input name="nama_role" class="form-control" value="${api.escapeHtml(existing?.nama_role || '')}" required /></div>
+          <div class="form-group"><label>Nama Peran${REQ_MARK}</label><input name="nama_role" class="form-control" value="${api.escapeHtml(existing?.nama_role || '')}" required /></div>
           <div class="form-group"><label>Deskripsi</label><input name="deskripsi" class="form-control" value="${api.escapeHtml(existing?.deskripsi || '')}" /></div>
           <div class="form-group">
             <label>Hak Akses Modul (CRUD)</label>

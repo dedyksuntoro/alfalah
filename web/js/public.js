@@ -167,34 +167,25 @@
     }
   }
 
-  let bannerTimer = null;
+  let heroBannerIdx = 0;
+  function renderHeroBannerSlide(idx) {
+    if (bannerList.length === 0) return;
+    heroBannerIdx = idx % bannerList.length;
+    const heroVisual = document.getElementById('hero-visual');
+    const b = bannerList[heroBannerIdx];
+    const url = api.getBannerImageUrl(b.id, b.updated_at || '');
+    const dots = bannerList.length > 1
+      ? `<div class="hero-dots">${bannerList.map((_, i) => `<button type="button" class="hero-dot ${i === heroBannerIdx ? 'active' : ''}" data-bidx="${i}"></button>`).join('')}</div>`
+      : '';
+    heroVisual.innerHTML = `<img class="hero-img-anim" src="${api.escapeHtml(url)}" alt="Banner Masjid Al-Falah" />${dots}`;
+    heroVisual.querySelectorAll('.hero-dot').forEach((d) => {
+      d.addEventListener('click', () => renderHeroBannerSlide(Number(d.getAttribute('data-bidx'))));
+    });
+  }
+
   function applyBanners(list) {
     bannerList = Array.isArray(list) ? list : [];
-    if (bannerList.length === 0) return;
-    let idx = 0;
-    const heroVisual = document.getElementById('hero-visual');
-    const renderSlide = () => {
-      const b = bannerList[idx % bannerList.length];
-      const url = api.getBannerImageUrl(b.id, b.updated_at || '');
-      const dots = bannerList.length > 1
-        ? `<div class="hero-dots">${bannerList.map((_, i) => `<button type="button" class="hero-dot ${i === idx ? 'active' : ''}" data-bidx="${i}"></button>`).join('')}</div>`
-        : '';
-      heroVisual.innerHTML = `<img src="${api.escapeHtml(url)}" alt="Banner Masjid Al-Falah" />${dots}`;
-      heroVisual.querySelectorAll('.hero-dot').forEach((d) => {
-        d.addEventListener('click', () => {
-          idx = Number(d.getAttribute('data-bidx'));
-          renderSlide();
-        });
-      });
-    };
-    renderSlide();
-    clearInterval(bannerTimer);
-    if (bannerList.length > 1) {
-      bannerTimer = setInterval(() => {
-        idx = (idx + 1) % bannerList.length;
-        renderSlide();
-      }, 6000);
-    }
+    renderHeroBannerSlide(0);
   }
 
   // ---------- 3. Program (Beranda Ringkas + Halaman Detail) ----------
@@ -205,7 +196,8 @@
       items.push({
         kind: 'donasi',
         tag: d.kategori ? String(d.kategori).toUpperCase() : 'DONASI',
-        icon: '&#129330;',
+        img: String(d.has_image) === '1' ? api.getItemImageUrl('donasi', d.id, d.updated_at || '') : 'assets/cat-donasi.jpg',
+        fallbackImg: 'assets/cat-donasi.jpg',
         title: d.judul || 'Program Donasi',
         desc: d.cerita || d.penerima_manfaat || 'Bantuan sosial dan kemanusiaan jamaah.',
         help: d.penerima_manfaat ? `Penerima: ${d.penerima_manfaat}` : 'Bisa bantu: Dana, sembako, perlengkapan',
@@ -217,8 +209,9 @@
       if (String(p.status || 'berjalan') === 'dibatalkan') return;
       items.push({
         kind: 'proyek',
-        tag: 'PEMBANGUNAN',
-        icon: '&#128332;',
+        tag: p.status ? String(p.status).toUpperCase() : 'BERJALAN',
+        img: String(p.has_image) === '1' ? api.getItemImageUrl('proyek', p.id, p.updated_at || '') : 'assets/cat-proyek.jpg',
+        fallbackImg: 'assets/cat-proyek.jpg',
         title: p.nama_proyek || 'Proyek Masjid',
         desc: p.deskripsi || 'Pembangunan dan pemeliharaan fasilitas masjid.',
         help: p.penanggung_jawab ? `PJ: ${p.penanggung_jawab}` : 'Bisa bantu: Wakaf tunai & material',
@@ -230,13 +223,39 @@
     return items;
   }
 
+  function openInfoDetailModal(item) {
+    document.getElementById('modal-info-title').textContent = item.tag || 'Detail Informasi';
+    document.getElementById('modal-info-body').innerHTML = `
+      <div style="border-radius:12px;overflow:hidden;margin-bottom:16px;height:190px;background:var(--cream);">
+        <img src="${api.escapeHtml(item.img || 'assets/cat-kajian.jpg')}" alt="${api.escapeHtml(item.title)}" style="width:100%;height:100%;object-fit:cover;" />
+      </div>
+      <h3 style="margin:0 0 10px;font-size:20px;color:var(--maroon-dark);">${api.escapeHtml(item.title)}</h3>
+      <div class="info-box" style="padding:14px 16px;gap:8px;margin-bottom:14px;">
+        ${(item.metaRows || []).map(([k, v]) => `
+          <div class="info-row" style="padding:4px 0;font-size:13.5px;">
+            <span>${api.escapeHtml(k)}</span>
+            <strong style="text-align:right;">${api.escapeHtml(v)}</strong>
+          </div>
+        `).join('')}
+      </div>
+      <p style="margin:0 0 18px;font-size:14px;color:var(--text);line-height:1.6;">${api.escapeHtml(item.fullDesc || item.desc || '-')}</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <a href="#kabar" class="btn btn-outline" id="btn-modal-all-kabar">Lihat Semua Agenda</a>
+        <button type="button" class="btn btn-maroon" data-close-info="1">Tutup</button>
+      </div>
+    `;
+    document.getElementById('btn-modal-all-kabar')?.addEventListener('click', () => closeModal('modal-info-detail'));
+    document.querySelector('[data-close-info]')?.addEventListener('click', () => closeModal('modal-info-detail'));
+    openModal('modal-info-detail');
+  }
+
   function renderProgramCards(targetEl, items, emptyFallback = false) {
     let list = items;
     if (emptyFallback && list.length === 0) {
       list = [
-        { tag: 'SOSIAL', icon: '&#127858;', title: 'Makan Siang Gratis Setiap Hari', desc: 'Berbagi makanan bergizi untuk jamaah, dhuafa, musafir, dan pekerja harian.', help: 'Bisa bantu: Dana, bahan makanan, tenaga', collected: 0, target: 0 },
-        { tag: 'PENDIDIKAN', icon: '&#128214;', title: 'Santunan Anak Yatim & TPQ', desc: 'Dukungan biaya pendidikan, mushaf Al-Qur\'an, dan perlengkapan sekolah.', help: 'Bisa bantu: Dana, perlengkapan sekolah', collected: 0, target: 0 },
-        { tag: 'INFAQ UMUM', icon: '&#128331;', title: 'Operasional & Kemakmuran Masjid', desc: 'Pemeliharaan sarana ibadah, kebersihan, dan layanan sosial 24 jam.', help: 'Bisa bantu: Infaq rutin & wakaf fasilitas', collected: 0, target: 0 },
+        { tag: 'LAYANAN UMAT', img: 'assets/cat-donasi.jpg', title: 'Makan Siang Gratis Setiap Hari', desc: 'Layanan sosial berbagi makanan bergizi untuk jamaah, dhuafa, musafir, dan pekerja harian.', help: 'Salurkan: Dana, bahan makanan, tenaga', collected: 0, target: 0 },
+        { tag: 'LAYANAN UMAT', img: 'assets/cat-kajian.jpg', title: 'Santunan Anak Yatim & TPQ', desc: 'Layanan pendidikan dan dukungan biaya sekolah, mushaf Al-Qur\'an, serta santunan yatim.', help: 'Salurkan: Dana, perlengkapan sekolah', collected: 0, target: 0 },
+        { tag: 'LAYANAN UMAT', img: 'assets/cat-proyek.jpg', title: 'Operasional & Kemakmuran Masjid', desc: 'Layanan ibadah 24 jam, pemeliharaan sarana masjid, dan kebersihan lingkungan.', help: 'Salurkan: Infaq rutin & wakaf fasilitas', collected: 0, target: 0 },
       ];
     }
 
@@ -245,15 +264,16 @@
       return;
     }
 
-    targetEl.innerHTML = list.map((item) => {
+    targetEl.innerHTML = list.map((item, idx) => {
       const hasTarget = item.target > 0;
       const pct = hasTarget ? Math.min(100, Math.round((item.collected / item.target) * 100)) : 0;
+      const imgSrc = item.img || 'assets/cat-donasi.jpg';
+      const fallback = item.fallbackImg || 'assets/cat-donasi.jpg';
       return `
         <article class="program-card">
           <div class="program-thumb">
             <span class="program-tag">${api.escapeHtml(item.tag)}</span>
-            <div class="program-icon">${item.icon}</div>
-            <div style="font-size:12px;font-weight:700;opacity:0.82;">${api.escapeHtml(item.title)}</div>
+            <img src="${api.escapeHtml(imgSrc)}" alt="${api.escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${api.escapeHtml(fallback)}';" />
           </div>
           <div class="program-body">
             <h3 class="program-title">${api.escapeHtml(item.title)}</h3>
@@ -269,9 +289,13 @@
               </div>
             ` : ''}
             <div class="program-footer">
-              <button type="button" class="btn btn-maroon btn-ikut-beramal" data-program="${api.escapeHtml(item.title)}">
-                Ikut beramal
-              </button>
+              ${item.metaRows ? `
+                <button type="button" class="btn btn-outline btn-info-detail" data-idx="${idx}">Lihat detail</button>
+              ` : `
+                <button type="button" class="btn btn-maroon btn-ikut-beramal" data-program="${api.escapeHtml(item.title)}">
+                  Ikut beramal
+                </button>
+              `}
             </div>
           </div>
         </article>
@@ -281,13 +305,67 @@
     targetEl.querySelectorAll('.btn-ikut-beramal').forEach((btn) => {
       btn.addEventListener('click', () => openDonasiModal(btn.getAttribute('data-program') || ''));
     });
+    targetEl.querySelectorAll('.btn-info-detail').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = list[Number(btn.getAttribute('data-idx'))];
+        if (item) openInfoDetailModal(item);
+      });
+    });
   }
 
   function renderProgramViews() {
-    const all = buildProgramItems();
-    renderProgramCards(document.getElementById('home-program-grid'), all.slice(0, 6), true);
+    const allPrograms = buildProgramItems();
 
-    const filtered = all.filter((item) => {
+    const kajCards = kajianList.slice(0, 3).map((k) => {
+      const tgl = k.tipe === 'rutin' && k.hari_rutin ? `Rutin setiap ${k.hari_rutin}` : api.formatDateId(k.tanggal);
+      const jam = `${String(k.waktu_mulai || '').slice(0, 5)}${k.waktu_selesai ? ' - ' + String(k.waktu_selesai).slice(0, 5) : ''} WIB`;
+      return {
+        tag: k.tipe ? String(k.tipe).toUpperCase() : 'KAJIAN',
+        img: String(k.has_image) === '1' ? api.getItemImageUrl('kajian', k.id, k.updated_at || '') : 'assets/cat-kajian.jpg',
+        fallbackImg: 'assets/cat-kajian.jpg',
+        title: k.judul || 'Kajian Masjid',
+        desc: k.kitab_atau_tema || k.deskripsi || 'Kajian keislaman bersama jamaah Masjid Al-Falah.',
+        fullDesc: k.deskripsi || k.kitab_atau_tema || 'Kajian keislaman bersama jamaah Masjid Al-Falah.',
+        help: `${tgl} • ${String(k.waktu_mulai || '').slice(0, 5)} WIB • ${k.pemateri || '-'}`,
+        metaRows: [
+          ['Jadwal', tgl],
+          ['Waktu', jam],
+          ['Pemateri', k.pemateri || '-'],
+          ['Kitab / Tema', k.kitab_atau_tema || '-'],
+          ['Lokasi', k.lokasi || 'Masjid Al-Falah'],
+        ],
+        collected: 0,
+        target: 0,
+      };
+    });
+
+    const acaraCards = acaraList.slice(0, 3).map((a) => ({
+      tag: a.kategori ? String(a.kategori).toUpperCase() : 'ACARA',
+      img: String(a.has_image) === '1' ? api.getItemImageUrl('acara', a.id, a.updated_at || '') : 'assets/cat-acara.jpg',
+      fallbackImg: 'assets/cat-acara.jpg',
+      title: a.nama_acara || 'Agenda Masjid',
+      desc: a.deskripsi || 'Kegiatan dan syiar Masjid Al-Falah bersama masyarakat.',
+      fullDesc: a.deskripsi || 'Kegiatan dan syiar Masjid Al-Falah bersama masyarakat.',
+      help: `${api.formatDateId(a.tanggal_mulai)} • ${a.waktu || '-'} • ${a.lokasi || 'Masjid'}`,
+      metaRows: [
+        ['Tanggal', api.formatDateId(a.tanggal_mulai)],
+        ['Waktu', a.waktu || '-'],
+        ['Lokasi', a.lokasi || 'Masjid Al-Falah'],
+        ['Kategori', String(a.kategori || 'acara').toUpperCase()],
+      ],
+      collected: 0,
+      target: 0,
+    }));
+
+    const proyekCards = allPrograms.filter((x) => x.kind === 'proyek').slice(0, 3);
+    const donasiCards = allPrograms.filter((x) => x.kind === 'donasi').slice(0, 3);
+
+    renderProgramCards(document.getElementById('home-kajian-grid'), kajCards, false);
+    renderProgramCards(document.getElementById('home-acara-grid'), acaraCards, false);
+    renderProgramCards(document.getElementById('home-proyek-grid'), proyekCards, false);
+    renderProgramCards(document.getElementById('home-donasi-grid'), donasiCards, false);
+
+    const filtered = allPrograms.filter((item) => {
       const okType = programFilter === 'all' || item.kind === programFilter;
       const q = programQuery.toLowerCase();
       const okQuery = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
@@ -412,6 +490,8 @@
 
       donasiList = Array.isArray(d.donasi) ? d.donasi : [];
       proyekList = Array.isArray(d.proyek) ? d.proyek : [];
+      kajianList = Array.isArray(d.kajian) ? d.kajian : [];
+      acaraList = Array.isArray(d.acara) ? d.acara : [];
       renderProgramViews();
 
       laporanData = { keuangan: d.keuangan || {} };
@@ -420,28 +500,37 @@
       document.getElementById('lap-pemasukan').textContent = api.formatRupiah(kas.pemasukan_bulan ?? 0);
       document.getElementById('lap-pengeluaran').textContent = api.formatRupiah(kas.pengeluaran_bulan ?? 0);
       document.getElementById('lap-saldo').textContent = api.formatRupiah(kas.saldo_kas_total ?? kas.saldo_akhir_bulan ?? 0);
-      renderDetailLaporan();
 
-      kajianList = Array.isArray(d.kajian) ? d.kajian : [];
-      acaraList = Array.isArray(d.acara) ? d.acara : [];
-      const combined = [];
-      kajianList.slice(0, 3).forEach((k) => {
-        const tgl = k.tipe === 'rutin' && k.hari_rutin ? `Setiap ${k.hari_rutin}` : api.formatDateId(k.tanggal);
-        combined.push({ date: tgl, title: `Kajian: ${k.judul}`, sub: k.pemateri || '' });
-      });
-      acaraList.slice(0, 2).forEach((a) => {
-        combined.push({ date: api.formatDateId(a.tanggal_mulai), title: a.nama_acara, sub: a.waktu || '' });
-      });
-      const listEl = document.getElementById('home-kabar-list');
-      listEl.innerHTML = combined.length === 0
-        ? `<div class="agenda-item">Belum ada agenda kajian atau kegiatan terjadwal saat ini.</div>`
-        : combined.slice(0, 4).map((item) => `
-            <div class="agenda-item">
-              <span class="agenda-date">[${api.escapeHtml(item.date)}]</span>
-              ${api.escapeHtml(item.title)}
-              ${item.sub ? `<span style="color:var(--text-muted);">— ${api.escapeHtml(item.sub)}</span>` : ''}
-            </div>
-          `).join('');
+      const perPos = Array.isArray(kas.saldo_per_pos) ? kas.saldo_per_pos : [];
+      const homePosEl = document.getElementById('home-pos-list');
+      if (homePosEl) {
+        homePosEl.innerHTML = perPos.length === 0
+          ? '<div class="info-row"><span>Belum ada pos kas.</span></div>'
+          : perPos.slice(0, 5).map((p) => `
+              <div class="info-row">
+                <span>${api.escapeHtml(p.nama_pos)}</span>
+                <strong>${api.formatRupiah(p.saldo_pos || 0)}</strong>
+              </div>
+            `).join('');
+      }
+
+      const homeTxEl = document.getElementById('home-tx-list');
+      if (homeTxEl) {
+        homeTxEl.innerHTML = transaksiList.length === 0
+          ? '<div class="info-row"><span>Belum ada mutasi bulan ini.</span></div>'
+          : transaksiList.slice(0, 4).map((t) => `
+              <div class="info-row">
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">${api.escapeHtml(t.judul || '-')}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);">${api.escapeHtml(api.formatDateId(t.tanggal))} • ${api.escapeHtml(t.nama_pos || '-')}</div>
+                </div>
+                <strong style="white-space:nowrap;color:${t.tipe === 'pemasukan' ? 'var(--emerald)' : 'var(--maroon)'};">
+                  ${t.tipe === 'pemasukan' ? '+' : '-'} ${api.formatRupiah(t.nominal)}
+                </strong>
+              </div>
+            `).join('');
+      }
+      renderDetailLaporan();
       renderDetailKabar();
 
       applyPrayerTimes(d.waktu_sholat || {});
@@ -634,6 +723,77 @@
   document.getElementById('btn-zakat-bayar')?.addEventListener('click', () => {
     const nominalText = document.getElementById('zakat-nominal').textContent;
     openDonasiModal(`Penyaluran Zakat (${nominalText})`);
+  });
+
+  // ---------- Hero Greeting Slider (Sinkron dengan 4 Seksi Beranda) ----------
+  const HERO_SLIDES = [
+    {
+      badge: 'Kajian & Keilmuan',
+      title: 'Jadwal Kajian Masjid',
+      desc: 'Ikuti kajian rutin Subuh, ba\'da Maghrib, dan kajian tematik bersama asatidz di Masjid Al-Falah.',
+      target: 'sec-kajian',
+    },
+    {
+      badge: 'Syiar & Kebersamaan',
+      title: 'Agenda Acara Masjid',
+      desc: 'Berbagai kegiatan PHBI, bakti sosial, cek kesehatan gratis, dan syiar umat bersama jamaah.',
+      target: 'sec-acara',
+    },
+    {
+      badge: 'Pembangunan Fasilitas',
+      title: 'Proyek Pembangunan Masjid',
+      desc: 'Mari berkontribusi dalam pembangunan dan peningkatan sarana prasarana ibadah Masjid Al-Falah.',
+      target: 'sec-proyek',
+    },
+    {
+      badge: 'Layanan Umat',
+      title: 'Galang Dana & Layanan Umat',
+      desc: 'Program Makan Siang Gratis setiap hari, santunan anak yatim & TPQ, serta pemberdayaan dhuafa.',
+      target: 'sec-donasi',
+    },
+  ];
+  let heroSlideIdx = 0;
+  function renderHeroTextSlide(i) {
+    heroSlideIdx = i % HERO_SLIDES.length;
+    const s = HERO_SLIDES[heroSlideIdx];
+    const badgeEl = document.getElementById('hero-slide-badge');
+    const titleEl = document.getElementById('hero-slide-title');
+    const descEl = document.getElementById('hero-slide-desc');
+    const ctaEl = document.getElementById('hero-slide-cta');
+    if (badgeEl) badgeEl.textContent = s.badge;
+    if (titleEl) titleEl.textContent = s.title;
+    if (descEl) descEl.textContent = s.desc;
+    if (ctaEl) ctaEl.setAttribute('href', `#${s.target}`);
+    const heroContent = document.querySelector('.hero-content');
+    if (heroContent) {
+      heroContent.classList.remove('hero-text-anim');
+      void heroContent.offsetWidth;
+      heroContent.classList.add('hero-text-anim');
+    }
+    document.querySelectorAll('.hero-text-dot').forEach((d, idx) => {
+      d.classList.toggle('active', idx === heroSlideIdx);
+    });
+  }
+  document.getElementById('hero-slide-cta')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const targetId = HERO_SLIDES[heroSlideIdx]?.target;
+    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.querySelectorAll('.hero-text-dot').forEach((d) => {
+    d.addEventListener('click', () => {
+      renderHeroTextSlide(Number(d.getAttribute('data-htidx') || 0));
+    });
+  });
+  setInterval(() => renderHeroTextSlide(heroSlideIdx + 1), 5000);
+  setInterval(() => renderHeroBannerSlide(heroBannerIdx + 1), 7000);
+
+  // Back to Top button
+  const backTopBtn = document.getElementById('btn-back-to-top');
+  window.addEventListener('scroll', () => {
+    if (backTopBtn) backTopBtn.classList.toggle('show', window.scrollY > 300);
+  });
+  backTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   // Init

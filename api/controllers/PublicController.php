@@ -32,14 +32,16 @@ class PublicController
 
         // 4. Program Donasi & Proyek Pembangunan
         $donasi = $pdo->query('
-            SELECT id, judul, kategori, penerima_manfaat, target_dana, dana_terkumpul, dana_tersalurkan, cerita, status, batas_waktu
+            SELECT id, judul, kategori, penerima_manfaat, target_dana, dana_terkumpul, dana_tersalurkan, cerita, status, batas_waktu,
+                   IF(image_data IS NOT NULL AND image_data != "", 1, 0) AS has_image, updated_at
             FROM donasi
             WHERE status IN ("aktif", "berjalan")
             ORDER BY id DESC
         ')->fetchAll();
 
         $proyek = $pdo->query('
-            SELECT id, nama_proyek, deskripsi, target_dana, dana_terkumpul, persentase_fisik, penanggung_jawab, status, target_selesai
+            SELECT id, nama_proyek, deskripsi, target_dana, dana_terkumpul, persentase_fisik, penanggung_jawab, status, target_selesai,
+                   IF(image_data IS NOT NULL AND image_data != "", 1, 0) AS has_image, updated_at
             FROM proyek
             WHERE status != "dibatalkan"
             ORDER BY id DESC
@@ -47,14 +49,16 @@ class PublicController
 
         // 5. Kajian & Acara
         $kajian = $pdo->query('
-            SELECT id, judul, pemateri, kitab_atau_tema, tipe, hari_rutin, tanggal, waktu_mulai, waktu_selesai, lokasi, deskripsi
+            SELECT id, judul, pemateri, kitab_atau_tema, tipe, hari_rutin, tanggal, waktu_mulai, waktu_selesai, lokasi, deskripsi,
+                   IF(image_data IS NOT NULL AND image_data != "", 1, 0) AS has_image, updated_at
             FROM kajian
             WHERE status = "aktif"
             ORDER BY id DESC
         ')->fetchAll();
 
         $acara = $pdo->query('
-            SELECT id, nama_acara, kategori, tanggal_mulai, tanggal_selesai, waktu, lokasi, deskripsi, status
+            SELECT id, nama_acara, kategori, tanggal_mulai, tanggal_selesai, waktu, lokasi, deskripsi, status,
+                   IF(image_data IS NOT NULL AND image_data != "", 1, 0) AS has_image, updated_at
             FROM acara
             WHERE status != "dibatalkan"
             ORDER BY tanggal_mulai ASC, id DESC
